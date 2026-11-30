@@ -16,7 +16,7 @@
 ```text
 mifarepy info                     reader port, firmware and the card on it
 mifarepy scan [--wait 10]         print the UID of the card on the reader
-mifarepy watch                    print each card as it is tapped (Ctrl+C to stop)
+mifarepy watch [--removals]       print each card as it is tapped (Ctrl+C to stop)
 mifarepy read [SECTOR ...]        show blocks (all sectors by default)
 mifarepy write SECTOR BLOCK DATA  write one data block (hex, or --text)
 mifarepy dump FILE                save the whole card (.json, .bin, .mfd, .mct)
@@ -36,8 +36,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import time
-from datetime import datetime
 from typing import Any, Callable, Optional, Sequence
 
 from . import __version__, layout
@@ -167,25 +165,24 @@ def cmd_scan(reader: MifareReader, args: argparse.Namespace) -> int:
 def cmd_watch(reader: MifareReader, args: argparse.Namespace) -> int:
     if not args.json:
         print('Waiting for cards (Ctrl+C to stop)...', file=sys.stderr, flush=True)
-    last: Optional[str] = None
-    absent = 0
     seen = 0
-    while args.count is None or seen < args.count:
-        try:
-            uid = reader.get_uid()
-        except GNetPlusError:
-            absent += 1
-            if absent >= 2:          # gone for two polls in a row: forget it
-                last = None
-            time.sleep(args.interval)
-            continue
-        absent = 0
-        if uid != last:
-            last = uid
+    for event in reader.card_events(interval=args.interval):
+        stamp = event.time.isoformat(timespec='seconds')
+        record = {'time': stamp, 'event': event.kind, 'uid': event.uid}
+        if event.kind == 'arrived':
             seen += 1
-            stamp = datetime.now().isoformat(timespec='seconds')
-            _out(args, f'{stamp}  {uid}', {'time': stamp, 'uid': uid})
-        time.sleep(args.interval)
+            _out(args, f'{stamp}  {event.uid}', record)
+        elif event.kind == 'removed':
+            if args.removals:
+                _out(args, f'{stamp}  {event.uid}  removed', record)
+        elif args.json:
+            _out(args, '', record)
+        else:
+            text = ('Reader disconnected; waiting for it to come back...' if event.kind == 'disconnected'
+                    else f'Reader reconnected on {reader.port}.')
+            print(text, file=sys.stderr, flush=True)
+        if args.count is not None and seen >= args.count:
+            break
     return 0
 
 
@@ -420,6 +417,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser('watch', parents=[common], help='print each card as it is tapped')
     p.add_argument('--interval', type=float, default=0.25, metavar='SECONDS', help='poll interval (default 0.25)')
     p.add_argument('--count', type=int, help='stop after this many cards')
+    p.add_argument('--removals', action='store_true', help='also print a line when a card is taken away')
 
     p = sub.add_parser('read', parents=[common, keyed], help='show blocks of one or more sectors')
     p.add_argument('sectors', nargs='*', type=int, metavar='SECTOR', help='sectors to read (default: all)')

@@ -23,15 +23,20 @@ with MifareReader('/dev/ttyUSB0') as reader:
 """
 
 import asyncio
+import contextlib
 import errno
+import functools
 import logging
 import os
 import stat
 import struct
 import sys
+import threading
 import time
 import warnings
-from typing import Any, Literal, Optional, Union, overload
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, AsyncIterator, Callable, Iterator, Literal, Optional, TypeVar, Union, overload
 
 import serial
 
@@ -64,6 +69,52 @@ VALUE_DECREMENT = 0xC0
 _UNSUPPORTED_COMMAND_NAKS = frozenset({0xE1, 0xE6})
 
 ValueOps = Literal['auto', 'native', 'software']
+
+EventKind = Literal['arrived', 'removed', 'disconnected', 'reconnected']
+
+#: Errors that mean the serial connection itself is gone (USB unplugged, ...).
+_CONNECTION_ERRORS = (serial.SerialException, OSError)
+
+_F = TypeVar('_F', bound=Callable[..., Any])
+
+
+def _locked(method: _F) -> _F:
+    """Run *method* while holding the reader's lock, so threads don't interleave frames."""
+    @functools.wraps(method)
+    def wrapper(self: 'MifareReader', *args: Any, **kwargs: Any) -> Any:
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapper  # type: ignore[return-value]
+
+
+@dataclass(frozen=True)
+class CardEvent:
+    """Something that happened at the reader, from `MifareReader.card_events()` / `cards()`.
+
+    Attributes:
+        kind: ``'arrived'`` (a card was placed), ``'removed'`` (it was taken
+            away), ``'disconnected'`` (the reader stopped answering, e.g. the USB
+            cable was pulled) or ``'reconnected'`` (it is back).
+        uid: The card UID for ``arrived`` / ``removed``, else None.
+        time: When the event was seen.
+    """
+
+    kind: EventKind
+    uid: Optional[str]
+    time: datetime
+
+
+class _Tracker:
+    """State of one card_events() / cards() loop."""
+
+    def __init__(self, removal_polls: int) -> None:
+        if removal_polls < 1:
+            raise ValueError('removal_polls must be at least 1')
+        self.removal_polls = removal_polls
+        self.uid: Optional[str] = None
+        self.absent = 0
+        self.bad_frames = 0
+        self.lost = False
 
 
 def _linux_permission_hint(port: str) -> str:
@@ -115,6 +166,8 @@ class MifareReader:
     ```
     """
 
+    _reopen: Optional[Callable[[], Any]]
+
     def __init__(
         self,
         port: str = '/dev/ttyUSB0',
@@ -150,6 +203,7 @@ class MifareReader:
             self.serial = serial.Serial(port, baudrate=baudrate, **kwargs)
         except (serial.SerialException, OSError) as exc:
             raise ReaderConnectionError(port, str(exc), _open_hint(port, exc)) from exc
+        self._reopen = functools.partial(serial.Serial, port, baudrate=baudrate, **kwargs)
 
     def _init_state(self, port: str, baudrate: int, deviceaddr: int, value_ops: ValueOps) -> None:
         if value_ops not in ('auto', 'native', 'software'):
@@ -166,6 +220,10 @@ class MifareReader:
         self._auth_key_type: Literal['A', 'B'] = 'A'
         #: Seconds to wait after SAVE_KEY for the reader to store the key.
         self.key_load_delay: float = 0.05
+        # Held for every command, so several threads can share one reader.
+        self._lock = threading.RLock()
+        # Opens a fresh serial port for reconnect(); None reopens self.serial.
+        self._reopen = None
 
     # ------------------------------------------------------------------
     # Other ways to connect
@@ -267,9 +325,10 @@ class MifareReader:
             except ReaderConnectionError as exc:
                 tried.append(f'{info.device}: {exc.hint or exc}')
                 continue
-            if not probe:
-                return reader
-            if reader._probe():
+            if not probe or reader._probe():
+                # The port name can change when the reader is plugged in again
+                # (ttyUSB0 -> ttyUSB1), so reconnect() looks for it afresh.
+                reader._reopen = functools.partial(cls._find_serial, probe, include_all, kwargs)
                 return reader
             tried.append(f'{info.device}: no answer to POLLING')
             reader.serial.close()
@@ -298,6 +357,11 @@ class MifareReader:
         else:
             lines.append('No serial ports were found. Check the USB cable and driver.')
         raise ReaderNotFoundError('\n'.join(lines), ports=[(p.device, p.description) for p in seen])
+
+    @classmethod
+    def _find_serial(cls, probe: bool, include_all: bool, kwargs: dict[str, Any]) -> Any:
+        found = cls.auto(probe=probe, include_all=include_all, **kwargs)
+        return found.serial
 
     def _probe(self, timeout: float = 0.5) -> bool:
         """Return True if a GNetPlus device answers POLLING within *timeout*."""
@@ -331,6 +395,176 @@ class MifareReader:
             except Exception:
                 pass  # best-effort; don't mask the real reason for close
             self.serial.close()
+
+    def reconnect(self, attempts: int = 1, interval: float = 1.0) -> None:
+        """Open the connection to the reader again, e.g. after the USB cable was unplugged.
+
+        A reader made with `auto()` is searched for again, because its port
+        name may change; one opened by port name reopens that port. The reader
+        must answer POLLING. Authentication is cleared.
+
+        ```python
+        try:
+            uid = reader.get_uid()
+        except (serial.SerialException, OSError):
+            reader.reconnect(attempts=10)
+        ```
+
+        Args:
+            attempts: How many times to try.
+            interval: Seconds between attempts.
+
+        Raises:
+            ReaderConnectionError: If the reader could not be reached.
+        """
+        with self._lock:
+            last: Optional[BaseException] = None
+            for attempt in range(attempts):
+                if attempt:
+                    time.sleep(interval)
+                try:
+                    with contextlib.suppress(Exception):
+                        self.serial.close()
+                    if self._reopen is not None:
+                        self.serial = self._reopen()
+                    else:
+                        self.serial.open()
+                    self.port = str(getattr(self.serial, 'port', None) or self.port)
+                    self._auth_sector = None
+                    if self._probe():
+                        return
+                    last = None
+                except (ReaderConnectionError, ReaderNotFoundError, *_CONNECTION_ERRORS) as exc:
+                    last = exc
+            reason = str(last).splitlines()[0] if last else 'the reader did not answer'
+            raise ReaderConnectionError(self.port, reason, 'Check the USB cable, then try again.') from last
+
+    @contextlib.contextmanager
+    def session(self) -> Iterator['MifareReader']:
+        """Hold the reader for a sequence of commands that must not be interrupted.
+
+        Every method already holds the reader's lock while it runs, so threads
+        sharing one reader never mix up frames. Use a session when several
+        calls belong together, such as authenticating a sector and then
+        reading it, so another thread can't authenticate a different sector in
+        between:
+
+        ```python
+        with reader.session():
+            reader.authenticate_sector(1, key)
+            data = reader.read_block(0)
+        ```
+        """
+        with self._lock:
+            yield self
+
+    # ------------------------------------------------------------------
+    # Card events
+    # ------------------------------------------------------------------
+
+    def _poll_step(self, t: _Tracker, reconnect: bool) -> list[CardEvent]:
+        """One poll of a card_events() / cards() loop."""
+        now = datetime.now()
+        if t.lost:
+            try:
+                self.reconnect()
+            except ReaderConnectionError:
+                return []
+            t.lost, t.bad_frames = False, 0
+            return [CardEvent('reconnected', None, now)]
+        try:
+            uid = self.get_uid()
+        except GNetPlusError:
+            t.bad_frames = 0
+            t.absent += 1
+            if t.uid is not None and t.absent >= t.removal_polls:
+                gone, t.uid = t.uid, None
+                return [CardEvent('removed', gone, now)]
+            return []
+        except (InvalidMessage, *_CONNECTION_ERRORS) as exc:
+            if isinstance(exc, InvalidMessage):
+                t.bad_frames += 1
+                if t.bad_frames < 3:      # one garbled or missing answer is not a lost reader
+                    return []
+            if not reconnect:
+                raise
+            t.lost = True
+            events = []
+            if t.uid is not None:
+                events.append(CardEvent('removed', t.uid, now))
+                t.uid = None
+            events.append(CardEvent('disconnected', None, now))
+            return events
+        t.absent = t.bad_frames = 0
+        if uid == t.uid:
+            return []
+        events = []
+        if t.uid is not None:
+            events.append(CardEvent('removed', t.uid, now))
+        t.uid = uid
+        events.append(CardEvent('arrived', uid, now))
+        return events
+
+    def card_events(
+        self,
+        interval: float = 0.25,
+        *,
+        removal_polls: int = 2,
+        reconnect: bool = True,
+        reconnect_interval: float = 1.0,
+        stop: Optional[threading.Event] = None,
+    ) -> Iterator[CardEvent]:
+        """Yield a `CardEvent` each time a card arrives or leaves, polling the reader.
+
+        A card resting on the reader is reported once. If the reader stops
+        answering (USB cable pulled), a ``'disconnected'`` event is yielded
+        and the reader is reopened every *reconnect_interval* seconds until it
+        is back (``'reconnected'``).
+
+        ```python
+        for event in reader.card_events():
+            if event.kind == 'arrived':
+                print('Card', event.uid)
+        ```
+
+        Args:
+            interval: Seconds between polls.
+            removal_polls: Polls in a row without the card before it counts as
+                removed (default 2, so a flicker in the field is ignored).
+            reconnect: Reconnect after the reader is lost. If False, the
+                serial error is raised instead.
+            reconnect_interval: Seconds between reconnection attempts.
+            stop: Optional `threading.Event`; set it to end the loop.
+        """
+        t = _Tracker(removal_polls)
+        while stop is None or not stop.is_set():
+            yield from self._poll_step(t, reconnect)
+            time.sleep(reconnect_interval if t.lost else interval)
+
+    async def cards(
+        self,
+        interval: float = 0.25,
+        *,
+        removal_polls: int = 2,
+        reconnect: bool = True,
+        reconnect_interval: float = 1.0,
+    ) -> AsyncIterator[CardEvent]:
+        """Async version of `card_events()`: serial I/O runs in a worker thread.
+
+        ```python
+        async for event in reader.cards():
+            if event.kind == 'arrived':
+                await handle(event.uid)
+        ```
+
+        Stop by breaking out of the loop or cancelling the task. Arguments
+        are as for `card_events()`.
+        """
+        t = _Tracker(removal_polls)
+        while True:
+            for event in await asyncio.to_thread(self._poll_step, t, reconnect):
+                yield event
+            await asyncio.sleep(reconnect_interval if t.lost else interval)
 
     def __enter__(self) -> 'MifareReader':
         return self
@@ -405,9 +639,10 @@ class MifareReader:
             if not exc.raw:
                 raise
             error = error_for_nak(exc.raw, context)
-            if action and isinstance(error, NotAuthenticatedError) and self._auth_sector is not None:
-                sector, kt = self._auth_sector, self._auth_key_type
-                self._auth_sector = None          # the card is idle now
+            sector, kt = self._auth_sector, self._auth_key_type
+            if action:
+                self._auth_sector = None          # after a refused block command the card is idle
+            if action and isinstance(error, NotAuthenticatedError) and sector is not None:
                 error = AccessDeniedError(
                     f'NAK received — access denied: Key {kt} may not {action} {context} (raw={exc.raw!r})',
                     raw=exc.raw,
@@ -814,6 +1049,7 @@ class MifareReader:
         Raises:
             GNetPlusError: If the reader returns a NAK.
         """
+        self._auth_sector = None
         self.sendmsg(QueryMessage.HALT)
         self.readmsg()
 
@@ -830,6 +1066,7 @@ class MifareReader:
         Raises:
             GNetPlusError: If the reader returns a NAK.
         """
+        self._auth_sector = None
         self.sendmsg(QueryMessage.RF_POWER_ONOFF, b'\x01' if on else b'\x00')
         self.readmsg()
 
@@ -1713,6 +1950,19 @@ class MifareReader:
                     self.write_block(block, data)
             else:
                 self.write_sector(spec, sector=sector)
+
+
+# Every method that talks to the reader runs under the reader's lock.
+for _name in (
+    'sendmsg', 'readmsg', 'get_sn', 'get_uid', 'get_uid_int', 'request_all', 'get_second_sn',
+    'select_card', 'card_type', 'ping', 'is_card_present', 'scan_tag', 'wait_for_card',
+    'get_version', 'set_auto_mode', 'halt', 'rf_power', 'authenticate_sector',
+    'authenticate_sector_cached', 'read_block', 'write_block', 'read_access', 'write_trailer',
+    'open_sector', 'store_keys', 'read_value', 'write_value', 'create_value_block',
+    'increment_value', 'decrement_value', 'transfer', 'restore', 'read_sector', 'write_sector',
+    'write_sector_uniform', 'read_blocks', 'write_blocks', 'close',
+):
+    setattr(MifareReader, _name, _locked(getattr(MifareReader, _name)))
 
 
 def _as_keyring(keys: "Union[KeyRing, list[bytes], tuple[bytes, ...], bytes, None]") -> KeyRing:

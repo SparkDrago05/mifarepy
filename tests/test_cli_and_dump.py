@@ -274,7 +274,7 @@ def test_cli_watch(run, monkeypatch):
         elif nxt.uid_str != (reader.serial.card.uid_str if reader.serial.card else None):
             reader.serial.place_card(nxt)
 
-    monkeypatch.setattr(cli.time, 'sleep', fake_sleep)
+    monkeypatch.setattr('mifarepy.reader.time.sleep', fake_sleep)
     code, out, _ = run('watch', '--count', '2', '--json')
     uids = [json.loads(line)['uid'] for line in out.splitlines()]
     assert code == 0 and uids == ['0x00000001', '0x00000002']

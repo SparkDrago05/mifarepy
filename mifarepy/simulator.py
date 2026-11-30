@@ -56,6 +56,8 @@ import threading
 from io import BytesIO
 from typing import Optional, Union
 
+import serial
+
 from . import layout
 from .access import AccessBits, UnsafeTrailerError
 from .protocol import InvalidMessage, Message, QueryMessage, ResponseMessage
@@ -229,8 +231,34 @@ class SimulatedReader:
         # get "no tag" until the next REQUEST.
         self._idle = False
         self._transfer_buffer: Optional[int] = None
+        self.plugged = True
+        # (bytes to keep) for the next block write that should be torn
+        self._tear_next_write: Optional[int] = None
 
     # -- test controls ----------------------------------------------------
+
+    def unplug(self) -> None:
+        """Act as if the USB cable was pulled: every read and write raises `serial.SerialException`."""
+        with self._cond:
+            self.plugged = False
+            self.is_open = False
+            self._cond.notify_all()
+
+    def replug(self) -> None:
+        """Plug the reader back in. Like a real port, it must be opened again (`open()`)."""
+        with self._cond:
+            self.plugged = True
+
+    def tear_next_write(self, keep: int = 8) -> None:
+        """Make the next block write stop part-way, as if the card was pulled away mid-write.
+
+        The first *keep* bytes of the new data are written, the rest of the
+        block keeps its old bytes, the card leaves the field, and the reader
+        answers "no tag". Use it to test that your application recovers.
+        """
+        if not 0 <= keep <= 16:
+            raise ValueError('keep must be 0-16')
+        self._tear_next_write = keep
 
     def place_card(self, card: SimulatedCard) -> None:
         """Put *card* in the field (replacing any other). Sends an event in auto mode."""
@@ -251,8 +279,25 @@ class SimulatedReader:
 
     # -- serial.Serial interface -----------------------------------------
 
+    def _check_plugged(self) -> None:
+        if not self.plugged or not self.is_open:
+            raise serial.SerialException('device reports readiness to read but returned no data '
+                                         '(device disconnected or multiple access on port?)')
+
+    def open(self) -> None:
+        """Open the port again after `replug()` (`serial.Serial.open()`)."""
+        with self._cond:
+            if not self.plugged:
+                raise serial.SerialException(f'could not open port {self.port}: device not found')
+            self.is_open = True
+            self._incoming = self._buffer = b''
+            self._pending.clear()
+            self.auto_mode = False
+            self._deselect()
+
     def write(self, data: bytes) -> int:
         with self._cond:
+            self._check_plugged()
             self._incoming += bytes(data)
             while True:
                 frame = self._take_frame()
@@ -264,6 +309,7 @@ class SimulatedReader:
 
     def read(self, size: int = 1) -> bytes:
         with self._cond:
+            self._check_plugged()
             if not self._buffer and not self._pending and self.timeout != 0:
                 self._cond.wait(timeout=self.timeout if self.timeout is not None else 1.0)
             if not self._buffer and self._pending:
@@ -443,6 +489,12 @@ class SimulatedReader:
                 self._write_trailer(card, blk, d[1:])
                 return OK, []
             self._require(card, blk, 'write', NAK_NOT_AUTH)
+            if self._tear_next_write is not None:
+                keep, self._tear_next_write = self._tear_next_write, None
+                card.memory[blk][:keep] = d[1:1 + keep]
+                self.card = None
+                self._deselect()
+                raise _Nak(NAK_NO_TAG)
             card.memory[blk][:] = d[1:]
             return OK, []
         if f == Q.READ_VALUE:

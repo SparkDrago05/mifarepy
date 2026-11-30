@@ -36,7 +36,7 @@ from .protocol import (
     ValueBlockError,
     gencrc,
 )
-from .reader import MifareReader
+from .reader import CardEvent, MifareReader
 from .trace import disable_wire_trace, enable_wire_trace
 
 __version__ = '3.4.0'
@@ -45,6 +45,7 @@ __all__ = [
     'AccessBits',
     'AccessDeniedError',
     'AuthenticationError',
+    'CardEvent',
     'CardInfo',
     'CardReadError',
     'CardTimeoutError',
