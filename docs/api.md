@@ -9,12 +9,14 @@ from mifarepy import (
     MifareReader, SectorAuth, CardInfo, layout,
     GNetPlusError, AuthenticationError, NoCardError, InvalidMessage,  # and the other errors below
     ReaderConnectionError, ReaderNotFoundError,
-    AccessBits, KeyRing, UnsafeTrailerError,
+    AccessBits, KeyRing, UnsafeTrailerError, CardEvent,
     enable_wire_trace, disable_wire_trace,
     QueryMessage, ResponseMessage, Message, gencrc,
 )
 from mifarepy.access import build_trailer, decode_trailer, check_trailer
 from mifarepy.keys import diversify_key
+from mifarepy.schema import CardSchema, Field
+from mifarepy.wallet import Wallet, InsufficientFundsError
 from mifarepy.simulator import SimulatedCard, SimulatedReader
 from mifarepy.discovery import find_ports
 ```
@@ -26,6 +28,10 @@ from mifarepy.discovery import find_ports
       heading_level: 3
 
 ## Data types
+
+::: mifarepy.reader.CardEvent
+    options:
+      heading_level: 3
 
 ::: mifarepy.protocol.SectorAuth
     options:
@@ -70,6 +76,46 @@ See [Keys and access bits](keys-and-access.md) for a guide.
       heading_level: 3
 
 ::: mifarepy.keys.parse_key
+    options:
+      heading_level: 3
+
+## Card schemas
+
+See [Building applications](applications.md#named-fields-card-schemas).
+
+::: mifarepy.schema.CardSchema
+    options:
+      heading_level: 3
+
+::: mifarepy.schema.Field
+    options:
+      heading_level: 3
+
+::: mifarepy.schema.SchemaError
+    options:
+      heading_level: 3
+
+## Wallet
+
+See [Building applications](applications.md#a-wallet-that-survives-a-pulled-card).
+
+::: mifarepy.wallet.Wallet
+    options:
+      heading_level: 3
+
+::: mifarepy.wallet.InsufficientFundsError
+    options:
+      heading_level: 3
+
+::: mifarepy.wallet.WalletError
+    options:
+      heading_level: 3
+
+::: mifarepy.wallet.encode_value_block
+    options:
+      heading_level: 3
+
+::: mifarepy.wallet.decode_value_block
     options:
       heading_level: 3
 
@@ -183,7 +229,7 @@ See [Testing without hardware](testing.md) for a guide.
 ::: mifarepy.simulator.SimulatedReader
     options:
       heading_level: 3
-      members: [place_card, remove_card]
+      members: [place_card, remove_card, tear_next_write, unplug, replug, open]
 
 ## Frame tracing
 

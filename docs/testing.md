@@ -97,7 +97,12 @@ sim = reader.serial
 sim.remove_card()                              # take the card away
 sim.place_card(SimulatedCard(uid='0xCAFEBABE')) # tap a new one (sends an event in auto mode)
 sim.queries                                    # every command received, for assertions
+sim.tear_next_write(keep=6)                    # next block write stops part-way, card leaves
+sim.unplug(); sim.replug()                     # pull and reconnect the USB cable
 ```
+
+See [Building applications](applications.md#testing-all-of-this-without-a-reader)
+for testing a wallet against a card pulled away mid-write.
 
 `place_card()` is thread-safe, so a test can tap a card while another
 thread is blocked in `wait_for_card()`:
@@ -119,6 +124,7 @@ uid = reader.wait_for_card(timeout=3)
 | 1K and 4K layouts, including the 16-block sectors 32–39 | Timing |
 | Value blocks: create, read, increment, decrement, restore, transfer | |
 | [Access bits](keys-and-access.md#in-the-simulator): each command checks the key type against the sector's access conditions | |
+| Torn writes (`tear_next_write()`) and a pulled USB cable (`unplug()` / `replug()`) | |
 | Auto mode with card-arrival events, polling, version, echo | |
 
 !!! warning "Always test on real hardware before shipping"

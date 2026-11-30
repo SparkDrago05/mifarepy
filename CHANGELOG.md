@@ -4,6 +4,40 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+Applications: card events, reconnecting after a USB unplug, thread-safe
+sessions, card schemas and a wallet that survives a card pulled mid-write.
+
+### Added
+- `MifareReader.card_events()` and `async for event in reader.cards()` yield
+  `CardEvent`s (`arrived`, `removed`, `disconnected`, `reconnected`), polling
+  the reader; a resting card is reported once, and the reader is reopened
+  after it is unplugged.
+- `MifareReader.reconnect()` reopens the reader; one made with `auto()` is
+  searched for again, since its port name may change.
+- Every reader method holds a lock, so threads can share a reader;
+  `with reader.session():` holds it for a sequence of calls.
+- `mifarepy.schema`: `CardSchema` and `Field` read and write named, typed
+  fields (integers, bool, date, datetime, str, bytes) on blocks, keeping the
+  other bytes of each block and verifying writes.
+- `mifarepy.wallet`: `Wallet` keeps a balance in a main and a backup value
+  block with a change counter, and repairs them after an interrupted write
+  (`create()`, `balance()`, `top_up()`, `spend()`, `InsufficientFundsError`,
+  `last_recovery`). `encode_value_block()` / `decode_value_block()`.
+- Simulator: `tear_next_write()` stops the next block write part-way as if
+  the card left; `unplug()`, `replug()` and `open()` act like pulling and
+  reconnecting the USB cable.
+- `mifarepy watch --removals`; `watch` keeps running when the reader is
+  unplugged and plugged back in.
+- Docs page "Building applications".
+
+### Changed
+- `mifarepy watch --json` lines include an `event` field.
+- After a failed block command the reader forgets the authenticated sector
+  (the card is idle), and `halt()` / `rf_power()` do too, so a later refusal
+  is not misreported as `AccessDeniedError`.
+
 ## [3.4.0] - 2026-11-27
 
 Safe cards: change keys and access bits without locking a sector, key files,
@@ -266,6 +300,7 @@ First stable release on PyPI, renamed from `pymifare` to `mifarepy`.
 - Python 3 port of gnetplus: GNetPlus protocol framing and CRC, reading card
   serial numbers over USB or RS-232 serial.
 
+[Unreleased]: https://github.com/SparkDrago05/mifarepy/compare/v3.4.0...HEAD
 [3.4.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.1.1...v3.2.0

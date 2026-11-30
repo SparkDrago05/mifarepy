@@ -80,8 +80,14 @@ Waiting for cards (Ctrl+C to stop)...
 2026-11-25T12:30:07  0x5E1A2B3C
 ```
 
-`--json` prints one JSON object per card (`{"time": ..., "uid": ...}`),
-which is handy to pipe into another program. `--count N` stops after N cards.
+`--removals` also prints a line when a card is taken away. If the reader is
+unplugged, `watch` says so and carries on when it is plugged back in.
+
+`--json` prints one JSON object per event (`{"time": ..., "event": "arrived",
+"uid": ...}`; also `removed` with `--removals`, `disconnected` and
+`reconnected`), which is handy to pipe into another program. `--count N` stops
+after N cards. The same events are available in Python: see
+[Card events](applications.md#card-events).
 
 ## read
 

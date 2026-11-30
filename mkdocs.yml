@@ -70,6 +70,7 @@ nav:
       - Usage guide: usage.md
       - Command line: cli.md
       - Keys and access bits: keys-and-access.md
+      - Building applications: applications.md
       - MIFARE Classic primer: mifare-classic.md
       - Testing without hardware: testing.md
       - Examples: examples.md

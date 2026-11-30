@@ -58,7 +58,8 @@ with MifareReader.auto() as reader:     # or MifareReader('/dev/ttyUSB0') / ('CO
 
 | | |
 |---|---|
-| **Card detection** | `get_uid()`, `scan_tag()`, `is_card_present()`, `wait_for_card()`, `wait_for_card_async()`, multi-card `request_all()` |
+| **Card detection** | `get_uid()`, `scan_tag()`, `is_card_present()`, `wait_for_card()`, `wait_for_card_async()`, multi-card `request_all()`; arrival/removal events with `card_events()` and `async for event in reader.cards()` |
+| **Applications** | Named, typed card fields (`CardSchema`); a stored-value `Wallet` with a backup block that recovers from a card pulled mid-write; thread-safe `session()`; `reconnect()` after the USB cable is unplugged |
 | **Authentication** | `authenticate_sector()` with Key A or B, `authenticate_sector_cached()`, `open_sector()` with a `KeyRing` |
 | **Keys and access bits** | `write_trailer()` changes keys and access bits with a guard against locking a sector; `AccessBits` presets, decoding in plain language; key files (MIFARE Classic Tool / Proxmark3 lists, JSON per sector); per-card `diversify_key()` |
 | **Block I/O** | `read_block()`, `write_block()`, `read_sector()`, `write_sector()` (never touches sector trailers) |
@@ -89,6 +90,7 @@ port, Linux permissions and troubleshooting.
 - [Usage guide](https://sparkdrago05.github.io/mifarepy/usage/): every feature with examples
 - [MIFARE Classic primer](https://sparkdrago05.github.io/mifarepy/mifare-classic/): sectors, keys, access bits, value blocks
 - [Keys and access bits](https://sparkdrago05.github.io/mifarepy/keys-and-access/): change keys safely, key files, per-card keys
+- [Building applications](https://sparkdrago05.github.io/mifarepy/applications/): card events, reconnecting, threads, card schemas, wallets
 - [GNetPlus protocol reference](https://sparkdrago05.github.io/mifarepy/protocol/): frame format, CRC, commands, error codes
 - [Testing without hardware](https://sparkdrago05.github.io/mifarepy/testing/): simulator and pytest fixtures
 - [API reference](https://sparkdrago05.github.io/mifarepy/api/)
