@@ -591,6 +591,8 @@
       
         
       
+        
+      
     
     
     
@@ -707,6 +709,34 @@
     
   
     Keys and access bits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../applications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building applications
   
 
     
@@ -1935,6 +1965,16 @@ and fills in <code>nak_code</code>, <code>code_description</code> and a fix <cod
 <td><code>0x04</code></td>
 <td>Authentication error</td>
 <td>Wrong key or key type (other GNetPlus readers)</td>
+</tr>
+<tr>
+<td><code>0x05</code></td>
+<td>Card communication error</td>
+<td>The card left the field during a command ¹</td>
+</tr>
+<tr>
+<td><code>0x06</code></td>
+<td>Value operation refused</td>
+<td>SET_VALUE refused by the access bits ¹</td>
 </tr>
 <tr>
 <td><code>0x09</code></td>

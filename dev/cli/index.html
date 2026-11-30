@@ -593,6 +593,8 @@
       
         
       
+        
+      
     
     
     
@@ -897,6 +899,34 @@
     
   
     Keys and access bits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../applications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building applications
   
 
     
@@ -1592,8 +1622,13 @@ reader with a demo card in it. It's the quickest way to try the commands.</p>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>2026-11-25T12:30:01  0xD39BC634
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2026-11-25T12:30:07  0x5E1A2B3C
 </span></code></pre></div>
-<p><code>--json</code> prints one JSON object per card (<code>{"time": ..., "uid": ...}</code>),
-which is handy to pipe into another program. <code>--count N</code> stops after N cards.</p>
+<p><code>--removals</code> also prints a line when a card is taken away. If the reader is
+unplugged, <code>watch</code> says so and carries on when it is plugged back in.</p>
+<p><code>--json</code> prints one JSON object per event (<code>{"time": ..., "event": "arrived",
+"uid": ...}</code>; also <code>removed</code> with <code>--removals</code>, <code>disconnected</code> and
+<code>reconnected</code>), which is handy to pipe into another program. <code>--count N</code> stops
+after N cards. The same events are available in Python: see
+<a href="../applications/#card-events">Card events</a>.</p>
 <h2 id="read">read<a class="headerlink" href="#read" title="Permanent link">&para;</a></h2>
 <p>Shows the blocks of the sectors you name, or of every sector.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>$ mifarepy read 1
