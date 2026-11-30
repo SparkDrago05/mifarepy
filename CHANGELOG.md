@@ -31,6 +31,8 @@ sessions, card schemas and a wallet that survives a card pulled mid-write.
 - `mifarepy watch --removals`; `watch` keeps running when the reader is
   unplugged and plugged back in.
 - Docs page "Building applications".
+- NAK `0x05` ("Card communication error", seen on PGM0487 firmware when the
+  card leaves the field mid-command) raises `CardTimeoutError`.
 
 ### Changed
 - `mifarepy watch --json` lines include an `event` field.

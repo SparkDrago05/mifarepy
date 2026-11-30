@@ -37,11 +37,12 @@ class InvalidMessage(Exception):
 # Mapping of NAK payload bytes to human-readable descriptions, following the
 # error-code table in the GIGA-TMS MIFARE Application Programming Guide
 # (TM970014, Annex B).  0x0X-0x3X are card/MIFARE errors; 0xE0-0xE6 are
-# GNetPlus framing/protocol errors.  0x06, 0x0B and 0x0C are not in that
-# table; they were observed on a PCR310U (firmware PGM0487 V1.4R0).
+# GNetPlus framing/protocol errors.  0x05, 0x06, 0x0B and 0x0C are not in
+# that table; they were observed on a PCR310U (firmware PGM0487 V1.4R0).
 _NAK_CODES: dict[bytes, str] = {
     b'\x03': 'Empty',
     b'\x04': 'Authentication error',
+    b'\x05': 'Card communication error',
     b'\x06': 'Value operation refused',
     b'\x09': 'Key error',
     b'\x0A': 'Not authenticated',
@@ -176,7 +177,11 @@ class ValueBlockError(GNetPlusError):
 
 
 class CardTimeoutError(GNetPlusError):
-    """The card did not answer in time (NAK ``0x1C``)."""
+    """The card did not answer in time (NAK ``0x1C``), or stopped mid-command.
+
+    A PCR310U (firmware PGM0487) can answer ``0x05`` when the card leaves the
+    field during a command.
+    """
 
     default_hint = 'The card stopped answering. Keep it still on the reader and try again.'
 
@@ -199,6 +204,7 @@ NAK_ERROR_CLASSES: dict[int, type[GNetPlusError]] = {
     0x03: NoCardError,
     0x1F: NoCardError,
     0x04: AuthenticationError,
+    0x05: CardTimeoutError,
     0x06: ValueBlockError,
     0x09: AuthenticationError,
     0x0A: NotAuthenticatedError,

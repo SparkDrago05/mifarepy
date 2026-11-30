@@ -323,6 +323,13 @@ def test_schema_write_verifies(monkeypatch):
 
 # --- wallet ---------------------------------------------------------------------------
 
+def test_nak_05_is_a_card_timeout():
+    from mifarepy.protocol import CardTimeoutError, error_for_nak
+
+    err = error_for_nak(b'\x05', 'block 0 of sector 5')
+    assert isinstance(err, CardTimeoutError) and err.code_description == 'Card communication error'
+
+
 def test_value_block_helpers():
     block = encode_value_block(1000, 7)
     assert decode_value_block(block) == (1000, 7)

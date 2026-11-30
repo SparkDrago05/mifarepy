@@ -157,6 +157,8 @@ and fills in `nak_code`, `code_description` and a fix `hint`:
 |---|---|---|
 | `0x03` | Empty | No data available |
 | `0x04` | Authentication error | Wrong key or key type (other GNetPlus readers) |
+| `0x05` | Card communication error | The card left the field during a command ¹ |
+| `0x06` | Value operation refused | SET_VALUE refused by the access bits ¹ |
 | `0x09` | Key error | Wrong key or key type for the sector (PCR310U, PGM0487 firmware) |
 | `0x0A` | Not authenticated | Write without authenticating that sector |
 | `0x0B` | Invalid command data | Malformed payload, e.g. AUTHENTICATE_KEY without a key type and sector ¹ |
