@@ -71,6 +71,9 @@ nav:
       - Command line: cli.md
       - Keys and access bits: keys-and-access.md
       - Building applications: applications.md
+  - Tutorials:
+      - RFID attendance on a Raspberry Pi: tutorials/attendance.md
+      - Cashless canteen wallet: tutorials/canteen-wallet.md
       - MIFARE Classic primer: mifare-classic.md
       - Testing without hardware: testing.md
       - Examples: examples.md

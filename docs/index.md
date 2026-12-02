@@ -156,6 +156,6 @@ to sectors, keys and access bits.
 
 -   :material-play-box-multiple-outline:{ .lg .middle } [__Examples__](examples.md)
 
-    Nine runnable scripts, from reading a UID to working with several cards at once.
+    Eleven runnable scripts, from reading a UID to an attendance terminal and a canteen wallet.
 
 </div>

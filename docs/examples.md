@@ -1,6 +1,6 @@
 # Examples
 
-Nine runnable scripts live in the
+Eleven runnable scripts live in the
 [`examples/`](https://github.com/SparkDrago05/mifarepy/tree/main/examples)
 folder. Each one takes the serial port as an optional argument (default
 `/dev/ttyUSB0`) and uses the factory-default key `FFFFFFFFFFFF`:
@@ -107,6 +107,28 @@ python examples/01_basic_uid.py /dev/ttyUSB0     # Windows: COM3
 
     [:octicons-file-code-24: `09_rf_power_reset.py`](https://github.com/SparkDrago05/mifarepy/blob/main/examples/09_rf_power_reset.py)
 
+-   __10 — RFID attendance__
+
+    ---
+
+    Enrol cards, then log check-ins and check-outs to SQLite. `demo` runs without a reader.
+    [Tutorial](tutorials/attendance.md).
+
+    `card_events()` · `CardSchema`
+
+    [:octicons-file-code-24: `10_attendance.py`](https://github.com/SparkDrago05/mifarepy/blob/main/examples/10_attendance.py)
+
+-   __11 — Canteen wallet__
+
+    ---
+
+    Issue cards with per-card keys, top up, pay, recover from a pulled card. `demo` runs without a reader.
+    [Tutorial](tutorials/canteen-wallet.md).
+
+    `Wallet` · `diversify_key()` · `write_trailer()`
+
+    [:octicons-file-code-24: `11_canteen_wallet.py`](https://github.com/SparkDrago05/mifarepy/blob/main/examples/11_canteen_wallet.py)
+
 </div>
 
 ## 01 — Basic card UID
@@ -161,4 +183,21 @@ python examples/08_multi_card.py
 
 ```bash
 python examples/09_rf_power_reset.py
+```
+
+## 10 — RFID attendance
+
+```bash
+python examples/10_attendance.py demo                        # no reader needed
+python examples/10_attendance.py enrol 1042 "Ayesha Khan"
+python examples/10_attendance.py run
+```
+
+## 11 — Canteen wallet
+
+```bash
+python examples/11_canteen_wallet.py demo                    # no reader needed
+export CANTEEN_MASTER_KEY=...                                # 32 hex digits, keep it secret
+python examples/11_canteen_wallet.py issue
+python examples/11_canteen_wallet.py pay 120
 ```

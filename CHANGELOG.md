@@ -4,6 +4,21 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `MifareReader.try_keys(sector, keys, action)` runs a read or write with the
+  sector authenticated and, when the access bits refuse it, tries the other
+  keys (for example Key B for a write).
+- Tutorials: "RFID attendance on a Raspberry Pi" and "Cashless canteen
+  wallet", with runnable examples `10_attendance.py` and
+  `11_canteen_wallet.py` (`demo` runs them on the simulator).
+
+### Fixed
+- `Wallet` and `CardSchema` failed with `AccessDeniedError` when the key that
+  opened the sector may read but not write (e.g. the `write-b` preset with a
+  ring holding Key A and Key B). They now switch to the key that may write.
+
 ## [3.5.0] - 2026-11-30
 
 Applications: card events, reconnecting after a USB unplug, thread-safe
@@ -302,6 +317,7 @@ First stable release on PyPI, renamed from `pymifare` to `mifarepy`.
 - Python 3 port of gnetplus: GNetPlus protocol framing and CRC, reading card
   serial numbers over USB or RS-232 serial.
 
+[Unreleased]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.0...HEAD
 [3.5.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.2.0...v3.3.0

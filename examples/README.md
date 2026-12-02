@@ -14,6 +14,8 @@ Run any of them directly after installing mifarepy and connecting a reader.
 | [07_value_blocks.py](07_value_blocks.py) | Create a value block, increment, decrement, transfer, restore |
 | [08_multi_card.py](08_multi_card.py) | HALT then REQUEST_ALL to enumerate multiple cards in field |
 | [09_rf_power_reset.py](09_rf_power_reset.py) | Cycle RF field off/on to reset a stuck card |
+| [10_attendance.py](10_attendance.py) | Attendance terminal: enrol cards, log check-ins to SQLite (`demo` needs no reader) |
+| [11_canteen_wallet.py](11_canteen_wallet.py) | Canteen wallet with per-card keys, top-up, pay, recovery (`demo` needs no reader) |
 
 ## Quick start
 
@@ -24,5 +26,6 @@ pip install mifarepy
 python examples/01_basic_uid.py /dev/ttyUSB0
 ```
 
-All scripts accept an optional positional argument for the serial port
+Examples 10 and 11 take subcommands and `--port`; run them with `demo` to try them
+on the built-in simulator. The others accept an optional positional argument for the serial port
 (default: `/dev/ttyUSB0` on Linux, `COM3` on Windows).

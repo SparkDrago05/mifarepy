@@ -150,8 +150,11 @@ Balances are whole numbers from 0 to 2,147,483,647: store cents, not dollars.
 `max_balance=` caps top-ups.
 
 !!! warning "Which key may change the balance"
-    Every change writes both blocks, so the key needs the write right. With
-    the [`value` access preset](keys-and-access.md#presets), that is Key B.
+    Every change writes both blocks, so one of your keys needs the write
+    right. With the [`value` or `write-b` presets](keys-and-access.md#presets),
+    that is Key B. Pass a `KeyRing` with both keys: the wallet reads with
+    whichever key opens the sector and switches to Key B when the card refuses
+    a write. `reader.try_keys()` does the same for your own commands.
 
 !!! note "The card is not the bank"
     Anyone who can copy a card can copy its balance. For real money, keep the
