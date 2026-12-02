@@ -24,8 +24,6 @@ the cards with your own keys.
 import argparse
 import datetime as dt
 import sqlite3
-import threading
-import time
 
 from mifarepy import MifareReader
 from mifarepy.schema import CardSchema, Field
@@ -105,23 +103,19 @@ def demo():
     reader.serial.remove_card()
 
     db = open_db(':memory:')
-    clock = {'t': dt.datetime(2026, 12, 2, 8, 55)}
-    taps = [ayesha, None, bilal, None, ayesha, None]          # Ayesha in, Bilal in, Ayesha again
-    stop = threading.Event()
-
-    def tapper():
-        for card in taps:
-            time.sleep(0.15)
-            clock['t'] += dt.timedelta(hours=2)
-            if card is None:
-                reader.serial.remove_card()
-            else:
-                reader.serial.place_card(card)
-        time.sleep(0.6)
-        stop.set()
-
-    threading.Thread(target=tapper, daemon=True).start()
-    run(reader, db, stop=stop, now=lambda: clock['t'])
+    clock = dt.datetime(2026, 12, 2, 8, 55)
+    print('Tap a card (Ctrl+C to stop)...')
+    events = reader.card_events(interval=0.01)
+    # Ayesha in, Bilal in, Ayesha out (each tap two hours apart; None = card taken away)
+    for card in (ayesha, None, bilal, None, ayesha):
+        clock += dt.timedelta(hours=2)
+        if card is None:
+            reader.serial.remove_card()
+        else:
+            reader.serial.place_card(card)
+        event = next(events)                 # the 'arrived' or 'removed' this caused
+        if event.kind == 'arrived':
+            record_tap(db, reader, event.uid, clock)
     print('\nReport for 2026-12-02:')
     return report(db, '2026-12-02')
 
