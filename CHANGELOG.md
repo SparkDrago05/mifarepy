@@ -4,7 +4,11 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.5.1] - 2026-12-02
+
+Tutorials, and a fix for wallets and schemas on cards where only Key B may
+write. Both tutorial examples were run on a PROMAG PCR310U (firmware
+`PGM0487 V1.4R0`).
 
 ### Added
 - `MifareReader.try_keys(sector, keys, action)` runs a read or write with the
@@ -317,7 +321,7 @@ First stable release on PyPI, renamed from `pymifare` to `mifarepy`.
 - Python 3 port of gnetplus: GNetPlus protocol framing and CRC, reading card
   serial numbers over USB or RS-232 serial.
 
-[Unreleased]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.0...HEAD
+[3.5.1]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.2.0...v3.3.0
