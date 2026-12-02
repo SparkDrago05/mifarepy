@@ -76,6 +76,7 @@ EventKind = Literal['arrived', 'removed', 'disconnected', 'reconnected']
 _CONNECTION_ERRORS = (serial.SerialException, OSError)
 
 _F = TypeVar('_F', bound=Callable[..., Any])
+_T = TypeVar('_T')
 
 
 def _locked(method: _F) -> _F:
@@ -218,6 +219,7 @@ class MifareReader:
         # Sector and key type of the most recent successful authentication.
         self._auth_sector: Optional[int] = None
         self._auth_key_type: Literal['A', 'B'] = 'A'
+        self._auth_key: Optional[bytes] = None
         #: Seconds to wait after SAVE_KEY for the reader to store the key.
         self.key_load_delay: float = 0.05
         # Held for every command, so several threads can share one reader.
@@ -1138,7 +1140,7 @@ class MifareReader:
             self._readmsg_ctx(f'sector {sector}, key {key_type}')
         finally:
             self.serial.timeout = orig_timeout
-        self._remember_auth(sector, key_type)
+        self._remember_auth(sector, key_type, key)
 
     def authenticate_sector_cached(
         self,
@@ -1194,7 +1196,8 @@ class MifareReader:
             self.serial.timeout = orig_timeout
         self._remember_auth(sector, key_type)
 
-    def _remember_auth(self, sector: int, key_type: str) -> None:
+    def _remember_auth(self, sector: int, key_type: str, key: Optional[bytes] = None) -> None:
+        self._auth_key = key              # None when the reader's stored key was used
         self._auth_sector = sector
         self._auth_key_type = 'B' if key_type == 'B' else 'A'
 
@@ -1404,6 +1407,61 @@ class MifareReader:
         if last is None:
             raise ValueError('no keys to try')
         raise last
+
+    def try_keys(
+        self,
+        sector: int,
+        keys: "Union[KeyRing, list[bytes], tuple[bytes, ...], bytes, None]",
+        action: Callable[[], _T],
+    ) -> _T:
+        """Run *action* with *sector* authenticated, switching keys if the access bits refuse it.
+
+        Uses the current authentication if it is for *sector* and was made
+        with one of *keys*. If the card
+        answers `AccessDeniedError`, each key in *keys* is tried in turn (Key A
+        and Key B), so a write that only Key B may do still works when Key A
+        opened the sector first.
+
+        ```python
+        ring = KeyRing(sectors={2: {'A': key_a, 'B': key_b}})
+        reader.try_keys(2, ring, lambda: reader.write_block(0, data))   # uses Key B if it must
+        ```
+
+        Args:
+            sector: The sector *action* works on.
+            keys: A `KeyRing`, a list of keys, or one key (default ``FFFFFFFFFFFF``).
+            action: A function that reads or writes blocks of *sector*.
+
+        Returns:
+            What *action* returned.
+
+        Raises:
+            AccessDeniedError: If no key may do it.
+            AuthenticationError: If no key opens the sector.
+        """
+        refused: Optional[GNetPlusError] = None
+        candidates = _as_keyring(keys).candidates(sector)
+        if self._auth_sector == sector and (self._auth_key_type, self._auth_key) in candidates:
+            try:
+                return action()
+            except AccessDeniedError as exc:
+                refused = exc
+        failed: Optional[GNetPlusError] = None
+        for kt, key in candidates:
+            try:
+                self.authenticate_sector(sector, key, kt)
+            except GNetPlusError as exc:
+                failed = exc
+                continue
+            try:
+                return action()
+            except AccessDeniedError as exc:
+                refused = refused or exc
+        if refused is not None:
+            raise refused
+        if failed is not None:
+            raise failed
+        raise ValueError('no keys to try')
 
     def store_keys(self, keys: KeyRing, sectors: "Optional[Union[int, list[int]]]" = None) -> None:
         """Save known keys in the reader, for `authenticate_sector_cached()`.
@@ -1958,7 +2016,7 @@ for _name in (
     'select_card', 'card_type', 'ping', 'is_card_present', 'scan_tag', 'wait_for_card',
     'get_version', 'set_auto_mode', 'halt', 'rf_power', 'authenticate_sector',
     'authenticate_sector_cached', 'read_block', 'write_block', 'read_access', 'write_trailer',
-    'open_sector', 'store_keys', 'read_value', 'write_value', 'create_value_block',
+    'open_sector', 'try_keys', 'store_keys', 'read_value', 'write_value', 'create_value_block',
     'increment_value', 'decrement_value', 'transfer', 'restore', 'read_sector', 'write_sector',
     'write_sector_uniform', 'read_blocks', 'write_blocks', 'close',
 ):

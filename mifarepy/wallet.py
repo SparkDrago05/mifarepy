@@ -31,8 +31,10 @@ print(wallet.balance())     # 380
 Balances are whole numbers (store cents, not dollars) from 0 to 2,147,483,647.
 
 Note:
-    Every change writes both blocks, so the key you use needs the **write**
-    right on them: with the ``value`` access preset, that is Key B. The card
+    Every change writes both blocks, so one of your keys needs the **write**
+    right on them: with the ``value`` or ``write-b`` access presets, that is
+    Key B. The wallet reads with whichever key opens the sector and switches
+    to the other key when the card refuses a write. The card
     alone cannot stop a cloned or replayed card; for money, keep the
     authoritative balance on your server too.
 """
@@ -161,7 +163,6 @@ class Wallet:
         """Set up the wallet on a card, overwriting both blocks."""
         self._check_balance(balance)
         with self.reader.session():
-            self._open()
             self._commit(balance, 0)
 
     def balance(self) -> int:
@@ -211,21 +212,19 @@ class Wallet:
         if not 0 <= balance <= self.max_balance:
             raise ValueError(f'balance must be 0-{self.max_balance}, got {balance}')
 
-    def _open(self) -> None:
-        if self.reader._auth_sector != self.sector:
-            self.reader.open_sector(self.sector, self.keys)
-
     def _read(self, block: int) -> Optional[tuple[int, int]]:
-        self._open()
-        return decode_value_block(self.reader.read_block(block, raw=True))
+        data = self.reader.try_keys(self.sector, self.keys, lambda: self.reader.read_block(block, raw=True))
+        return decode_value_block(data)
 
     def _write(self, block: int, value: int, counter: int) -> None:
         from .protocol import CardWriteError
 
         data = encode_value_block(value, counter)
-        self._open()
-        self.reader.write_block(block, data)
-        if self.reader.read_block(block, raw=True) != data:
+
+        def write() -> bytes:
+            self.reader.write_block(block, data)
+            return self.reader.read_block(block, raw=True)
+        if self.reader.try_keys(self.sector, self.keys, write) != data:
             raise CardWriteError(f'Wallet write failed: sector {self.sector}, block {block} reads back '
                                  'differently', b'\x0f')
 

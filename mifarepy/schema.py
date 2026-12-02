@@ -301,22 +301,21 @@ class CardSchema:
             for (sector, block), data in sorted(new.items()):
                 if data == current[(sector, block)]:
                     continue
-                self._open(reader, sector, keys)
-                reader.write_block(block, data)
-                if verify and reader.read_block(block, raw=True) != data:
+
+                def write(block: int = block, data: bytes = data) -> bytes:
+                    reader.write_block(block, data)
+                    return reader.read_block(block, raw=True) if verify else data
+                if reader.try_keys(sector, keys, write) != data:
                     raise CardWriteError(f'Field write failed: sector {sector}, block {block} reads back '
                                          'differently', b'\x0f')
-
-    def _open(self, reader: MifareReader, sector: int, keys: Keys) -> None:
-        if reader._auth_sector != sector:
-            reader.open_sector(sector, keys)
 
     def _read_blocks(self, reader: MifareReader, wanted: list[tuple[int, int]],
                      keys: Keys) -> dict[tuple[int, int], bytes]:
         blocks = {}
         for sector, block in wanted:
-            self._open(reader, sector, keys)
-            blocks[(sector, block)] = reader.read_block(block, raw=True)
+            def read(block: int = block) -> bytes:
+                return reader.read_block(block, raw=True)
+            blocks[(sector, block)] = reader.try_keys(sector, keys, read)
         return blocks
 
     def __repr__(self) -> str:

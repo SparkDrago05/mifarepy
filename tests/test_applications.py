@@ -505,3 +505,66 @@ def test_cli_watch_removals_and_reconnect(monkeypatch, capsys, extra):
         return
     rows = [json.loads(line) for line in out.out.splitlines()]
     assert [r['event'] for r in rows] == ['arrived', 'disconnected', 'reconnected', 'arrived']
+
+
+# --- try_keys: the right key for each command ------------------------------------------
+
+def _write_b_card():
+    card = SimulatedCard()
+    card.set_trailer(2, KEY_A, KEY_B, AccessBits.build('write-b', 'key-b'))
+    return card
+
+
+def test_try_keys_switches_to_the_key_that_may_write():
+    card = _write_b_card()
+    reader = MifareReader.simulated(card)
+    ring = KeyRing(keys=[], sectors={2: {'A': KEY_A, 'B': KEY_B}})
+    reader.authenticate_sector(2, KEY_A)
+    reader.try_keys(2, ring, lambda: reader.write_block(0, b'B writes this...'))
+    assert card.read(2, 0) == b'B writes this...' and reader._auth_key_type == 'B'
+    assert reader.try_keys(2, ring, lambda: reader.read_block(0, raw=True)) == b'B writes this...'
+
+
+def test_try_keys_does_not_reuse_a_login_made_with_other_keys():
+    card = _write_b_card()
+    reader = MifareReader.simulated(card)
+    reader.authenticate_sector(2, KEY_A)
+    from mifarepy import AccessDeniedError, AuthenticationError
+
+    with pytest.raises(AuthenticationError):
+        reader.try_keys(2, None, lambda: reader.read_block(0, raw=True))      # factory key only
+    with pytest.raises(AccessDeniedError):
+        reader.try_keys(2, [KEY_A], lambda: reader.write_block(0, bytes(16)))
+    with pytest.raises(ValueError, match='no keys'):
+        reader.try_keys(2, KeyRing(keys=[]), lambda: None)
+
+
+def test_wallet_and_schema_with_write_b_access():
+    card = _write_b_card()
+    reader = MifareReader.simulated(card)
+    ring = KeyRing(keys=[], sectors={2: {'A': KEY_A, 'B': KEY_B}})
+    wallet = Wallet(reader, 2, keys=ring)
+    wallet.create(10)
+    assert wallet.top_up(5) == 15 and Wallet(reader, 2, keys=[KEY_A]).balance() == 15
+    schema = CardSchema(Field('n', 2, 2, type='uint16'))
+    schema.write(reader, {'n': 7}, keys=ring)
+    assert schema.read(reader, keys=[KEY_A]) == {'n': 7}
+
+
+# --- tutorial examples run end to end on the simulator ---------------------------------
+
+@pytest.mark.parametrize('script', ['10_attendance.py', '11_canteen_wallet.py'])
+def test_tutorial_demos(script, capsys):
+    import importlib.util
+    import pathlib
+
+    path = pathlib.Path(__file__).parent.parent / 'examples' / script
+    spec = importlib.util.spec_from_file_location(script[:-3], path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.main(['demo'])
+    out = capsys.readouterr().out
+    if script.startswith('10'):
+        assert out.count('Ayesha Khan') >= 4 and 'OUT' in out and 'Bilal Ahmed' in out
+    else:
+        assert 'balance 3.80' in out and 'declined' in out and 'repaired' in out and 'Key error' in out
