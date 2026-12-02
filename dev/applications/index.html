@@ -18,7 +18,7 @@
         <link rel="prev" href="../keys-and-access/">
       
       
-        <link rel="next" href="../mifare-classic/">
+        <link rel="next" href="../tutorials/attendance/">
       
       
         
@@ -335,6 +335,28 @@
     
     
       <li class="md-tabs__item">
+        <a href="../tutorials/attendance/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
         <a href="../api/" class="md-tabs__link">
           
   
@@ -580,12 +602,6 @@
   
     
     
-      
-        
-      
-        
-      
-        
       
         
       
@@ -868,6 +884,133 @@
 
               
             
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/attendance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RFID attendance on a Raspberry Pi
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/canteen-wallet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cashless canteen wallet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
               
                 
   
@@ -985,10 +1128,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
             
   
   
@@ -1006,8 +1149,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1108,10 +1251,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
             
   
   
@@ -1129,8 +1272,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1532,8 +1675,11 @@ a backup block, and repairs whichever copy an interrupted change damaged:</p>
 <code>max_balance=</code> caps top-ups.</p>
 <div class="admonition warning">
 <p class="admonition-title">Which key may change the balance</p>
-<p>Every change writes both blocks, so the key needs the write right. With
-the <a href="../keys-and-access/#presets"><code>value</code> access preset</a>, that is Key B.</p>
+<p>Every change writes both blocks, so one of your keys needs the write
+right. With the <a href="../keys-and-access/#presets"><code>value</code> or <code>write-b</code> presets</a>,
+that is Key B. Pass a <code>KeyRing</code> with both keys: the wallet reads with
+whichever key opens the sector and switches to Key B when the card refuses
+a write. <code>reader.try_keys()</code> does the same for your own commands.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">The card is not the bank</p>
@@ -1691,13 +1837,13 @@ USB cable, for testing <code>card_events()</code> and <code>reconnect()</code>.<
         
         
           
-          <a href="../mifare-classic/" class="md-footer__link md-footer__link--next" aria-label="Next: MIFARE Classic primer">
+          <a href="../tutorials/attendance/" class="md-footer__link md-footer__link--next" aria-label="Next: RFID attendance on a Raspberry Pi">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                MIFARE Classic primer
+                RFID attendance on a Raspberry Pi
               </div>
             </div>
             <div class="md-footer__button md-icon">
