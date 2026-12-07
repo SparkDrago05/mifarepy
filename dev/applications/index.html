@@ -843,6 +843,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#asyncio-asyncmifarereader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        asyncio: AsyncMifareReader
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#named-fields-card-schemas" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -899,6 +910,8 @@
   
     
     
+      
+        
       
         
       
@@ -998,6 +1011,34 @@
     
   
     Cashless canteen wallet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/web-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A card reader web service
   
 
     
@@ -1434,6 +1475,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#asyncio-asyncmifarereader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        asyncio: AsyncMifareReader
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#named-fields-card-schemas" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1573,22 +1625,41 @@ between your authentication and your read:</p>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>    <span class="n">data</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="n">read_block</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 </span></code></pre></div>
 <p>The schema and wallet below use sessions for you.</p>
+<h2 id="asyncio-asyncmifarereader">asyncio: AsyncMifareReader<a class="headerlink" href="#asyncio-asyncmifarereader" title="Permanent link">&para;</a></h2>
+<p>In <code>asyncio</code> code (FastAPI, aiohttp, a bot), use <code>AsyncMifareReader</code>: every
+<code>MifareReader</code> method can be awaited under the same name, and the serial I/O
+runs on the reader's own worker thread, so the event loop never blocks.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy.aio</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncMifareReader</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">async</span> <span class="k">with</span> <span class="k">await</span> <span class="n">AsyncMifareReader</span><span class="o">.</span><span class="n">auto</span><span class="p">()</span> <span class="k">as</span> <span class="n">reader</span><span class="p">:</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">uid</span> <span class="o">=</span> <span class="k">await</span> <span class="n">reader</span><span class="o">.</span><span class="n">get_uid</span><span class="p">()</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="k">async</span> <span class="k">with</span> <span class="n">reader</span><span class="o">.</span><span class="n">session</span><span class="p">():</span>                    <span class="c1"># no other task gets in between</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="k">await</span> <span class="n">reader</span><span class="o">.</span><span class="n">authenticate_sector</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        <span class="n">data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">reader</span><span class="o">.</span><span class="n">read_block</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">raw</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">balance</span> <span class="o">=</span> <span class="k">await</span> <span class="n">reader</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">wallet</span><span class="o">.</span><span class="n">spend</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span>  <span class="c1"># run code that takes a plain reader</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="k">async</span> <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">reader</span><span class="o">.</span><span class="n">cards</span><span class="p">():</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>        <span class="o">...</span>
+</span></code></pre></div>
+<p><code>AsyncMifareReader.open(port)</code> and <code>AsyncMifareReader.simulated()</code> open a
+reader by port and the simulator. <code>reader.sync</code> is the plain <code>MifareReader</code>,
+for passing to <code>run()</code>. The <a href="../tutorials/web-service/">web service tutorial</a>
+builds on it.</p>
 <h2 id="named-fields-card-schemas">Named fields: card schemas<a class="headerlink" href="#named-fields-card-schemas" title="Permanent link">&para;</a></h2>
 <p>Describe what your card holds once, then read and write it by name:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">CardSchema</span><span class="p">,</span> <span class="n">Field</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">STUDENT</span> <span class="o">=</span> <span class="n">CardSchema</span><span class="p">(</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">Field</span><span class="p">(</span><span class="s1">'student_id'</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'uint32'</span><span class="p">),</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">Field</span><span class="p">(</span><span class="s1">'active'</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'bool'</span><span class="p">),</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">Field</span><span class="p">(</span><span class="s1">'name'</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'str'</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">16</span><span class="p">),</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">Field</span><span class="p">(</span><span class="s1">'valid_until'</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'date'</span><span class="p">),</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">)</span>
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">STUDENT</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="p">{</span><span class="s1">'student_id'</span><span class="p">:</span> <span class="mi">1042</span><span class="p">,</span> <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'Ayesha Khan'</span><span class="p">,</span>
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>                       <span class="s1">'valid_until'</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2027</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="s1">'active'</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">STUDENT</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">reader</span><span class="p">))</span>
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="c1"># {'student_id': 1042, 'active': True, 'name': 'Ayesha Khan', 'valid_until': datetime.date(2027, 6, 30)}</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">CardSchema</span><span class="p">,</span> <span class="n">Field</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">STUDENT</span> <span class="o">=</span> <span class="n">CardSchema</span><span class="p">(</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    <span class="n">Field</span><span class="p">(</span><span class="s1">'student_id'</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'uint32'</span><span class="p">),</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">Field</span><span class="p">(</span><span class="s1">'active'</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'bool'</span><span class="p">),</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">Field</span><span class="p">(</span><span class="s1">'name'</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'str'</span><span class="p">,</span> <span class="n">length</span><span class="o">=</span><span class="mi">16</span><span class="p">),</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">Field</span><span class="p">(</span><span class="s1">'valid_until'</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">block</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'date'</span><span class="p">),</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">)</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">STUDENT</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="p">{</span><span class="s1">'student_id'</span><span class="p">:</span> <span class="mi">1042</span><span class="p">,</span> <span class="s1">'name'</span><span class="p">:</span> <span class="s1">'Ayesha Khan'</span><span class="p">,</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>                       <span class="s1">'valid_until'</span><span class="p">:</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">(</span><span class="mi">2027</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="s1">'active'</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="nb">print</span><span class="p">(</span><span class="n">STUDENT</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">reader</span><span class="p">))</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="c1"># {'student_id': 1042, 'active': True, 'name': 'Ayesha Khan', 'valid_until': datetime.date(2027, 6, 30)}</span>
 </span></code></pre></div>
 <table>
 <thead>
@@ -1650,17 +1721,17 @@ between your authentication and your read:</p>
 <p>If a card leaves the field while a block is being written, that block can end
 up half old, half new. A <code>Wallet</code> keeps the balance twice, in a main block and
 a backup block, and repairs whichever copy an interrupted change damaged:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy.wallet</span><span class="w"> </span><span class="kn">import</span> <span class="n">InsufficientFundsError</span><span class="p">,</span> <span class="n">Wallet</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">wallet</span> <span class="o">=</span> <span class="n">Wallet</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">keys</span><span class="o">=</span><span class="n">ring</span><span class="p">)</span>   <span class="c1"># main copy in block 0, backup in block 1</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">wallet</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>                                <span class="c1"># once, on a new card</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">wallet</span><span class="o">.</span><span class="n">top_up</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>                              <span class="c1"># returns the new balance</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="k">try</span><span class="p">:</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">wallet</span><span class="o">.</span><span class="n">spend</span><span class="p">(</span><span class="mi">120</span><span class="p">)</span>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="k">except</span> <span class="n">InsufficientFundsError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="s1">'Only'</span><span class="p">,</span> <span class="n">exc</span><span class="o">.</span><span class="n">balance</span><span class="p">,</span> <span class="s1">'left'</span><span class="p">)</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">wallet</span><span class="o">.</span><span class="n">balance</span><span class="p">())</span>                         <span class="c1"># 380</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy.wallet</span><span class="w"> </span><span class="kn">import</span> <span class="n">InsufficientFundsError</span><span class="p">,</span> <span class="n">Wallet</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">wallet</span> <span class="o">=</span> <span class="n">Wallet</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">keys</span><span class="o">=</span><span class="n">ring</span><span class="p">)</span>   <span class="c1"># main copy in block 0, backup in block 1</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">wallet</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>                                <span class="c1"># once, on a new card</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">wallet</span><span class="o">.</span><span class="n">top_up</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>                              <span class="c1"># returns the new balance</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="k">try</span><span class="p">:</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="n">wallet</span><span class="o">.</span><span class="n">spend</span><span class="p">(</span><span class="mi">120</span><span class="p">)</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="k">except</span> <span class="n">InsufficientFundsError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="s1">'Only'</span><span class="p">,</span> <span class="n">exc</span><span class="o">.</span><span class="n">balance</span><span class="p">,</span> <span class="s1">'left'</span><span class="p">)</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">wallet</span><span class="o">.</span><span class="n">balance</span><span class="p">())</span>                         <span class="c1"># 380</span>
 </span></code></pre></div>
 <p>How it stays consistent:</p>
 <ol>
@@ -1689,23 +1760,23 @@ offline use and display.</p>
 </div>
 <h2 id="testing-all-of-this-without-a-reader">Testing all of this without a reader<a class="headerlink" href="#testing-all-of-this-without-a-reader" title="Permanent link">&para;</a></h2>
 <p>The <a href="../testing/">simulator</a> can do what goes wrong in real life:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy</span><span class="w"> </span><span class="kn">import</span> <span class="n">MifareReader</span><span class="p">,</span> <span class="n">NoCardError</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy.simulator</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulatedCard</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy.wallet</span><span class="w"> </span><span class="kn">import</span> <span class="n">Wallet</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">card</span> <span class="o">=</span> <span class="n">SimulatedCard</span><span class="p">()</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">reader</span> <span class="o">=</span> <span class="n">MifareReader</span><span class="o">.</span><span class="n">simulated</span><span class="p">(</span><span class="n">card</span><span class="p">)</span>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">wallet</span> <span class="o">=</span> <span class="n">Wallet</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="n">wallet</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">reader</span><span class="o">.</span><span class="n">serial</span><span class="o">.</span><span class="n">tear_next_write</span><span class="p">(</span><span class="n">keep</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>    <span class="c1"># the next block write stops after 6 bytes</span>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="k">try</span><span class="p">:</span>
-</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="n">wallet</span><span class="o">.</span><span class="n">spend</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
-</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="k">except</span> <span class="n">NoCardError</span><span class="p">:</span>
-</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="k">pass</span>                                 <span class="c1"># the card "left" mid-write</span>
-</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
-</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="n">reader</span><span class="o">.</span><span class="n">serial</span><span class="o">.</span><span class="n">place_card</span><span class="p">(</span><span class="n">card</span><span class="p">)</span>
-</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="k">assert</span> <span class="n">wallet</span><span class="o">.</span><span class="n">balance</span><span class="p">()</span> <span class="o">==</span> <span class="mi">500</span>           <span class="c1"># the spend didn't happen, and the main block is repaired</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy</span><span class="w"> </span><span class="kn">import</span> <span class="n">MifareReader</span><span class="p">,</span> <span class="n">NoCardError</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy.simulator</span><span class="w"> </span><span class="kn">import</span> <span class="n">SimulatedCard</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy.wallet</span><span class="w"> </span><span class="kn">import</span> <span class="n">Wallet</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="n">card</span> <span class="o">=</span> <span class="n">SimulatedCard</span><span class="p">()</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">reader</span> <span class="o">=</span> <span class="n">MifareReader</span><span class="o">.</span><span class="n">simulated</span><span class="p">(</span><span class="n">card</span><span class="p">)</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">wallet</span> <span class="o">=</span> <span class="n">Wallet</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">sector</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="n">wallet</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="n">reader</span><span class="o">.</span><span class="n">serial</span><span class="o">.</span><span class="n">tear_next_write</span><span class="p">(</span><span class="n">keep</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>    <span class="c1"># the next block write stops after 6 bytes</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="k">try</span><span class="p">:</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="n">wallet</span><span class="o">.</span><span class="n">spend</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="k">except</span> <span class="n">NoCardError</span><span class="p">:</span>
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    <span class="k">pass</span>                                 <span class="c1"># the card "left" mid-write</span>
+</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
+</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="n">reader</span><span class="o">.</span><span class="n">serial</span><span class="o">.</span><span class="n">place_card</span><span class="p">(</span><span class="n">card</span><span class="p">)</span>
+</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="k">assert</span> <span class="n">wallet</span><span class="o">.</span><span class="n">balance</span><span class="p">()</span> <span class="o">==</span> <span class="mi">500</span>           <span class="c1"># the spend didn't happen, and the main block is repaired</span>
 </span></code></pre></div>
 <p><code>reader.serial.unplug()</code> and <code>replug()</code> act like pulling and reconnecting the
 USB cable, for testing <code>card_events()</code> and <code>reconnect()</code>.</p>
@@ -1715,6 +1786,9 @@ USB cable, for testing <code>card_events()</code> and <code>reconnect()</code>.<
 
 
 
+
+  
+  
 
 
   <aside class="md-source-file">

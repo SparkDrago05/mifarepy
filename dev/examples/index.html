@@ -794,6 +794,8 @@
       
         
       
+        
+      
     
     
     
@@ -885,6 +887,34 @@
     
   
     Cashless canteen wallet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/web-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A card reader web service
   
 
     
@@ -1135,6 +1165,17 @@
     <span class="md-ellipsis">
       
         11 — Canteen wallet
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-web-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12 — Web service
       
     </span>
   </a>
@@ -1576,6 +1617,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#12-web-service" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12 — Web service
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1602,7 +1654,7 @@
 
 
 <h1 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h1>
-<p>Eleven runnable scripts live in the
+<p>Twelve runnable scripts live in the
 <a href="https://github.com/SparkDrago05/mifarepy/tree/main/examples"><code>examples/</code></a>
 folder. Each one takes the serial port as an optional argument (default
 <code>/dev/ttyUSB0</code>) and uses the factory-default key <code>FFFFFFFFFFFF</code>:</p>
@@ -1696,6 +1748,14 @@ and restores it.</p>
 <p><code>Wallet</code> · <code>diversify_key()</code> · <code>write_trailer()</code></p>
 <p><a href="https://github.com/SparkDrago05/mifarepy/blob/main/examples/11_canteen_wallet.py"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 3a2 2 0 0 1 2-2h9.982a2 2 0 0 1 1.414.586l4.018 4.018A2 2 0 0 1 21 7.018V21a2 2 0 0 1-2 2H4.75a.75.75 0 0 1 0-1.5H19a.5.5 0 0 0 .5-.5V8.5h-4a2 2 0 0 1-2-2v-4H5a.5.5 0 0 0-.5.5v6.25a.75.75 0 0 1-1.5 0Zm12-.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 0-.146-.336l-4.018-4.018A.5.5 0 0 0 15 2.5"/><path d="M4.53 12.24a.75.75 0 0 1-.039 1.06l-2.639 2.45 2.64 2.45a.75.75 0 1 1-1.022 1.1l-3.23-3a.75.75 0 0 1 0-1.1l3.23-3a.75.75 0 0 1 1.06.04m3.979 1.06a.75.75 0 1 1 1.02-1.1l3.231 3a.75.75 0 0 1 0 1.1l-3.23 3a.75.75 0 1 1-1.021-1.1l2.639-2.45-2.64-2.45Z"/></svg></span> <code>11_canteen_wallet.py</code></a></p>
 </li>
+<li>
+<p><strong>12 — Web service</strong></p>
+<hr />
+<p>FastAPI service: card fields over HTTP and live taps in the browser. <code>--simulate</code> needs no reader.
+<a href="../tutorials/web-service/">Tutorial</a>.</p>
+<p><code>AsyncMifareReader</code> · <code>cards()</code> · <code>CardSchema</code></p>
+<p><a href="https://github.com/SparkDrago05/mifarepy/blob/main/examples/12_fastapi_service.py"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 3a2 2 0 0 1 2-2h9.982a2 2 0 0 1 1.414.586l4.018 4.018A2 2 0 0 1 21 7.018V21a2 2 0 0 1-2 2H4.75a.75.75 0 0 1 0-1.5H19a.5.5 0 0 0 .5-.5V8.5h-4a2 2 0 0 1-2-2v-4H5a.5.5 0 0 0-.5.5v6.25a.75.75 0 0 1-1.5 0Zm12-.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 0-.146-.336l-4.018-4.018A.5.5 0 0 0 15 2.5"/><path d="M4.53 12.24a.75.75 0 0 1-.039 1.06l-2.639 2.45 2.64 2.45a.75.75 0 1 1-1.022 1.1l-3.23-3a.75.75 0 0 1 0-1.1l3.23-3a.75.75 0 0 1 1.06.04m3.979 1.06a.75.75 0 1 1 1.02-1.1l3.231 3a.75.75 0 0 1 0 1.1l-3.23 3a.75.75 0 1 1-1.021-1.1l2.639-2.45-2.64-2.45Z"/></svg></span> <code>12_fastapi_service.py</code></a></p>
+</li>
 </ul>
 </div>
 <h2 id="01-basic-card-uid">01 — Basic card UID<a class="headerlink" href="#01-basic-card-uid" title="Permanent link">&para;</a></h2>
@@ -1736,12 +1796,20 @@ and restores it.</p>
 </span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>python<span class="w"> </span>examples/11_canteen_wallet.py<span class="w"> </span>issue
 </span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>python<span class="w"> </span>examples/11_canteen_wallet.py<span class="w"> </span>pay<span class="w"> </span><span class="m">120</span>
 </span></code></pre></div>
+<h2 id="12-web-service">12 — Web service<a class="headerlink" href="#12-web-service" title="Permanent link">&para;</a></h2>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>pip<span class="w"> </span>install<span class="w"> </span>fastapi<span class="w"> </span>uvicorn<span class="w">                                   </span><span class="c1"># Python 3.11+</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>python<span class="w"> </span>examples/12_fastapi_service.py<span class="w"> </span>--simulate<span class="w">              </span><span class="c1"># no reader needed</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>python<span class="w"> </span>examples/12_fastapi_service.py<span class="w">                         </span><span class="c1"># http://127.0.0.1:8000</span>
+</span></code></pre></div>
 
 
 
 
 
 
+
+  
+  
 
 
   <aside class="md-source-file">

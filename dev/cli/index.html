@@ -870,6 +870,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#selftest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        selftest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#exit-codes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -982,6 +993,8 @@
       
         
       
+        
+      
     
     
     
@@ -1070,6 +1083,34 @@
     
   
     Cashless canteen wallet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/web-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A card reader web service
   
 
     
@@ -1589,6 +1630,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#selftest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        selftest
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#exit-codes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1689,6 +1741,10 @@ reader with a demo card in it. It's the quickest way to try the commands.</p>
 <tr>
 <td><a href="#access"><code>access</code></a></td>
 <td>Explain who may read, write and change each block</td>
+</tr>
+<tr>
+<td><a href="#selftest"><code>selftest</code></a></td>
+<td>Check the reader and card and print a report to share</td>
 </tr>
 </tbody>
 </table>
@@ -1867,6 +1923,42 @@ write, increment and decrement each block, and who may change the keys.</p>
 </span></code></pre></div>
 <p>To change keys and access bits, use <code>write_trailer()</code> from Python: see
 <a href="../keys-and-access/">Keys and access bits</a>.</p>
+<h2 id="selftest">selftest<a class="headerlink" href="#selftest" title="Permanent link">&para;</a></h2>
+<p>Checks the reader and the card on it and prints a report you can paste into a
+<a href="https://github.com/SparkDrago05/mifarepy/issues/new?template=hardware-report.yml">hardware report</a>.
+Without <code>--write</code> it only reads.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>$ mifarepy selftest --write
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>mifarepy selftest
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>=================
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>mifarepy   3.6.0
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>python     3.13.15
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>os         Linux 7.0.0-44-generic (x86_64)
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>port       /dev/ttyUSB0
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>firmware   PGM0487 V1.4R0 (Build:110609)
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>card       1K
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>[PASS] reader answers          PGM0487 V1.4R0 (Build:110609)
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>[PASS] card present            UID 0x33EB1430, ATQA 0400, SAK 08
+</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>[PASS] card type               MIFARE Classic 1K
+</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>[PASS] read all sectors        16 of 16 sectors opened and read
+</span><span id="__span-9-15"><a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>[PASS] access bits             decoded in 16 sector(s)
+</span><span id="__span-9-16"><a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>[PASS] write and read blocks   wrote and read back 3 block(s)
+</span><span id="__span-9-17"><a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>[PASS] value block arithmetic  1000 + 250 - 100 = 1150 (value_ops='auto')
+</span><span id="__span-9-18"><a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>[PASS] value transfer          RESTORE + TRANSFER copied the value
+</span><span id="__span-9-19"><a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>[PASS] restore sector          original data written back and checked
+</span><span id="__span-9-20"><a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>
+</span><span id="__span-9-21"><a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>Result: all checks passed
+</span></code></pre></div>
+<ul>
+<li><code>--write</code> saves the data blocks of one sector (the last one by default:
+  15 on a 1K card, 39 on a 4K card; choose with <code>--sector N</code>), writes test
+  data and value blocks, then writes the original data back and checks it.
+  Sector trailers are never written. It asks before writing (<code>--yes</code> to skip).</li>
+<li>The sector must open with your keys (<code>--key</code>, <code>--keys</code>) and allow writing;
+  otherwise the write test is skipped.</li>
+<li>On a 4K card it also checks the eight large sectors (32-39).</li>
+<li><code>--json</code> prints the report as JSON. The exit code is 1 if a check failed.</li>
+</ul>
 <h2 id="exit-codes">Exit codes<a class="headerlink" href="#exit-codes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1900,14 +1992,14 @@ write, increment and decrement each block, and who may change the keys.</p>
 </table>
 <h2 id="from-python">From Python<a class="headerlink" href="#from-python" title="Permanent link">&para;</a></h2>
 <p><code>dump</code> and <code>restore</code> are built on <code>mifarepy.dump</code>, which you can use directly:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy</span><span class="w"> </span><span class="kn">import</span> <span class="n">MifareReader</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy.dump</span><span class="w"> </span><span class="kn">import</span> <span class="n">CardDump</span><span class="p">,</span> <span class="n">read_card</span><span class="p">,</span> <span class="n">write_card</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="k">with</span> <span class="n">MifareReader</span><span class="o">.</span><span class="n">auto</span><span class="p">()</span> <span class="k">as</span> <span class="n">reader</span><span class="p">:</span>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="n">dump</span> <span class="o">=</span> <span class="n">read_card</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">keys</span><span class="o">=</span><span class="p">[</span><span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s1">'FFFFFFFFFFFF'</span><span class="p">)])</span>
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    <span class="n">dump</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s1">'card.json'</span><span class="p">)</span>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>    <span class="n">write_card</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">CardDump</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s1">'card.json'</span><span class="p">))</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy</span><span class="w"> </span><span class="kn">import</span> <span class="n">MifareReader</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy.dump</span><span class="w"> </span><span class="kn">import</span> <span class="n">CardDump</span><span class="p">,</span> <span class="n">read_card</span><span class="p">,</span> <span class="n">write_card</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="k">with</span> <span class="n">MifareReader</span><span class="o">.</span><span class="n">auto</span><span class="p">()</span> <span class="k">as</span> <span class="n">reader</span><span class="p">:</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    <span class="n">dump</span> <span class="o">=</span> <span class="n">read_card</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">keys</span><span class="o">=</span><span class="p">[</span><span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="s1">'FFFFFFFFFFFF'</span><span class="p">)])</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="n">dump</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s1">'card.json'</span><span class="p">)</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>    <span class="n">write_card</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">CardDump</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s1">'card.json'</span><span class="p">))</span>
 </span></code></pre></div>
 
 
@@ -1915,6 +2007,9 @@ write, increment and decrement each block, and who may change the keys.</p>
 
 
 
+
+  
+  
 
 
   <aside class="md-source-file">

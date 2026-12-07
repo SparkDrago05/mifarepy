@@ -792,6 +792,8 @@
       
         
       
+        
+      
     
     
     
@@ -880,6 +882,34 @@
     
   
     Cashless canteen wallet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/web-service/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A card reader web service
   
 
     
@@ -1298,6 +1328,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#test-on-your-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔌 Test on your hardware
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#writing-code" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1529,6 +1570,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#test-on-your-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🔌 Test on your hardware
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#writing-code" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1657,6 +1709,15 @@
 <li>This installs <strong>mifarepy</strong> in editable mode with the test dependencies.</li>
 </ul>
 <hr />
+<h2 id="test-on-your-hardware">🔌 Test on your hardware<a class="headerlink" href="#test-on-your-hardware" title="Permanent link">&para;</a></h2>
+<p>You can help without writing code: run the self-test on your reader and card
+and <a href="https://github.com/SparkDrago05/mifarepy/issues/new?template=hardware-report.yml">file a hardware report</a>.
+Reports for MIFARE Classic <strong>4K</strong> cards and for readers other than the PCR310U
+are especially welcome.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>mifarepy
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>mifarepy<span class="w"> </span>selftest<span class="w">            </span><span class="c1"># reads only</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>mifarepy<span class="w"> </span>selftest<span class="w"> </span>--write<span class="w">    </span><span class="c1"># also writes one sector and puts it back (use a spare card)</span>
+</span></code></pre></div>
 <h2 id="writing-code">🚧 Writing Code<a class="headerlink" href="#writing-code" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Follow <strong>PEP8</strong> style; project uses <strong>Pycharm</strong> (auto-format) and <strong>Flake8</strong> (linting).</li>
@@ -1664,7 +1725,7 @@
 <li>Add or update <strong>pytest</strong> tests under <code>tests/</code> to cover new behavior.</li>
 <li>Ensure all tests pass:</li>
 </ul>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pytest<span class="w"> </span>--maxfail<span class="o">=</span><span class="m">1</span><span class="w"> </span>--disable-warnings<span class="w"> </span>-q
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pytest<span class="w"> </span>--maxfail<span class="o">=</span><span class="m">1</span><span class="w"> </span>--disable-warnings<span class="w"> </span>-q
 </span></code></pre></div>
 <ul>
 <li>Maintain or improve code coverage, especially for critical paths.</li>
@@ -1702,6 +1763,9 @@
 
 
 
+
+  
+  
 
 
   <aside class="md-source-file">
