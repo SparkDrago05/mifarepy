@@ -42,6 +42,19 @@ pip install -e ".[dev]"
 
 ---
 
+## 🔌 Test on your hardware
+
+You can help without writing code: run the self-test on your reader and card
+and [file a hardware report](https://github.com/SparkDrago05/mifarepy/issues/new?template=hardware-report.yml).
+Reports for MIFARE Classic **4K** cards and for readers other than the PCR310U
+are especially welcome.
+
+```bash
+pip install --upgrade mifarepy
+mifarepy selftest            # reads only
+mifarepy selftest --write    # also writes one sector and puts it back (use a spare card)
+```
+
 ## 🚧 Writing Code
 
 - Follow **PEP8** style; project uses **Pycharm** (auto-format) and **Flake8** (linting).

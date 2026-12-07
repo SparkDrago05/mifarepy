@@ -15,6 +15,8 @@ from mifarepy import (
 )
 from mifarepy.access import build_trailer, decode_trailer, check_trailer
 from mifarepy.keys import diversify_key
+from mifarepy.aio import AsyncMifareReader
+from mifarepy.selftest import run_selftest
 from mifarepy.schema import CardSchema, Field
 from mifarepy.wallet import Wallet, InsufficientFundsError
 from mifarepy.simulator import SimulatedCard, SimulatedReader
@@ -24,6 +26,24 @@ from mifarepy.discovery import find_ports
 ## Reader
 
 ::: mifarepy.reader.MifareReader
+    options:
+      heading_level: 3
+
+## Async reader
+
+See [asyncio: AsyncMifareReader](applications.md#asyncio-asyncmifarereader).
+
+::: mifarepy.aio.AsyncMifareReader
+    options:
+      heading_level: 3
+
+## Self-test
+
+::: mifarepy.selftest.run_selftest
+    options:
+      heading_level: 3
+
+::: mifarepy.selftest.SelftestReport
     options:
       heading_level: 3
 

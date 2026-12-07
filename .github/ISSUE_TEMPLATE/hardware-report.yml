@@ -1,0 +1,45 @@
+name: Hardware test report
+description: Share the result of `mifarepy selftest` on your reader and card
+title: "Hardware report: <reader model>, <card type>"
+labels: [hardware-test]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing! Run this with a card on the reader and paste the output below:
+
+        ```bash
+        pip install --upgrade mifarepy
+        mifarepy selftest            # reads only
+        mifarepy selftest --write    # also writes one sector and puts it back (use a spare card)
+        ```
+
+        The report shows the card's UID. If you'd rather not share it, replace it with `0xXXXXXXXX`.
+  - type: input
+    id: reader
+    attributes:
+      label: Reader model
+      placeholder: PCR310U, MF5, MF10 ...
+    validations:
+      required: true
+  - type: dropdown
+    id: card
+    attributes:
+      label: Card
+      options:
+        - MIFARE Classic 1K
+        - MIFARE Classic 4K
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Output of `mifarepy selftest` (and `--write` if you ran it)
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else you noticed

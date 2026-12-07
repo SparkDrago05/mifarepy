@@ -28,6 +28,7 @@ Every command also runs with `python -m mifarepy`.
 | [`dump`](#dump) | Save the whole card to a file |
 | [`restore`](#restore) | Write a saved dump's data blocks to a card |
 | [`access`](#access) | Explain who may read, write and change each block |
+| [`selftest`](#selftest) | Check the reader and card and print a report to share |
 
 ### Options for every command
 
@@ -192,6 +193,45 @@ $ mifarepy access --json                      # every sector, as JSON lines
 
 To change keys and access bits, use `write_trailer()` from Python: see
 [Keys and access bits](keys-and-access.md).
+
+## selftest
+
+Checks the reader and the card on it and prints a report you can paste into a
+[hardware report](https://github.com/SparkDrago05/mifarepy/issues/new?template=hardware-report.yml).
+Without `--write` it only reads.
+
+```text
+$ mifarepy selftest --write
+mifarepy selftest
+=================
+mifarepy   3.6.0
+python     3.12.3
+os         Linux 6.8.0 (x86_64)
+port       /dev/ttyUSB0
+firmware   PGM0487 V1.4R0 (Build:110609)
+card       1K
+
+[PASS] reader answers          PGM0487 V1.4R0 (Build:110609)
+[PASS] card present            UID 0x33EB1430, ATQA 0400, SAK 08
+[PASS] card type               MIFARE Classic 1K
+[PASS] read all sectors        16 of 16 sectors opened and read
+[PASS] access bits             decoded in 16 sector(s)
+[PASS] write and read blocks   wrote and read back 3 block(s)
+[PASS] value block arithmetic  1000 + 250 - 100 = 1150 (value_ops='auto')
+[PASS] value transfer          RESTORE + TRANSFER copied the value
+[PASS] restore sector          original data written back and checked
+
+Result: all checks passed
+```
+
+* `--write` saves the data blocks of one sector (the last one by default:
+  15 on a 1K card, 39 on a 4K card; choose with `--sector N`), writes test
+  data and value blocks, then writes the original data back and checks it.
+  Sector trailers are never written. It asks before writing (`--yes` to skip).
+* The sector must open with your keys (`--key`, `--keys`) and allow writing;
+  otherwise the write test is skipped.
+* On a 4K card it also checks the eight large sectors (32-39).
+* `--json` prints the report as JSON. The exit code is 1 if a check failed.
 
 ## Exit codes
 

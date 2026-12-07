@@ -77,6 +77,30 @@ with reader.session():
 
 The schema and wallet below use sessions for you.
 
+## asyncio: AsyncMifareReader
+
+In `asyncio` code (FastAPI, aiohttp, a bot), use `AsyncMifareReader`: every
+`MifareReader` method can be awaited under the same name, and the serial I/O
+runs on the reader's own worker thread, so the event loop never blocks.
+
+```python
+from mifarepy.aio import AsyncMifareReader
+
+async with await AsyncMifareReader.auto() as reader:
+    uid = await reader.get_uid()
+    async with reader.session():                    # no other task gets in between
+        await reader.authenticate_sector(1, key)
+        data = await reader.read_block(0, raw=True)
+    balance = await reader.run(wallet.spend, 120)  # run code that takes a plain reader
+    async for event in reader.cards():
+        ...
+```
+
+`AsyncMifareReader.open(port)` and `AsyncMifareReader.simulated()` open a
+reader by port and the simulator. `reader.sync` is the plain `MifareReader`,
+for passing to `run()`. The [web service tutorial](tutorials/web-service.md)
+builds on it.
+
 ## Named fields: card schemas
 
 Describe what your card holds once, then read and write it by name:

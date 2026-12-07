@@ -16,6 +16,7 @@ Run any of them directly after installing mifarepy and connecting a reader.
 | [09_rf_power_reset.py](09_rf_power_reset.py) | Cycle RF field off/on to reset a stuck card |
 | [10_attendance.py](10_attendance.py) | Attendance terminal: enrol cards, log check-ins to SQLite (`demo` needs no reader) |
 | [11_canteen_wallet.py](11_canteen_wallet.py) | Canteen wallet with per-card keys, top-up, pay, recovery (`demo` needs no reader) |
+| [12_fastapi_service.py](12_fastapi_service.py) | FastAPI web service: card fields over HTTP, live taps via server-sent events (`--simulate`) |
 
 ## Quick start
 
@@ -26,6 +27,6 @@ pip install mifarepy
 python examples/01_basic_uid.py /dev/ttyUSB0
 ```
 
-Examples 10 and 11 take subcommands and `--port`; run them with `demo` to try them
+Examples 10-12 take subcommands or options and `--port`; run them with `demo` to try them
 on the built-in simulator. The others accept an optional positional argument for the serial port
 (default: `/dev/ttyUSB0` on Linux, `COM3` on Windows).

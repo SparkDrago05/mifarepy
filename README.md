@@ -33,6 +33,7 @@ mifarepy read 1               # show sector 1
 mifarepy dump card.json       # save the whole card (.json, .bin/.mfd, .mct)
 mifarepy restore card.json    # write it back, or to another card
 mifarepy access 1             # who may read, write and change each block
+mifarepy selftest             # check reader and card, print a report to share
 ```
 
 Add `--simulate` to try any command without a reader. See the
@@ -59,6 +60,7 @@ with MifareReader.auto() as reader:     # or MifareReader('/dev/ttyUSB0') / ('CO
 | | |
 |---|---|
 | **Card detection** | `get_uid()`, `scan_tag()`, `is_card_present()`, `wait_for_card()`, `wait_for_card_async()`, multi-card `request_all()`; arrival/removal events with `card_events()` and `async for event in reader.cards()` |
+| **asyncio** | `AsyncMifareReader`: await any reader method, `async with reader.session()`, `async for event in reader.cards()` |
 | **Applications** | Named, typed card fields (`CardSchema`); a stored-value `Wallet` with a backup block that recovers from a card pulled mid-write; thread-safe `session()`; `reconnect()` after the USB cable is unplugged |
 | **Authentication** | `authenticate_sector()` with Key A or B, `authenticate_sector_cached()`, `open_sector()` with a `KeyRing` |
 | **Keys and access bits** | `write_trailer()` changes keys and access bits with a guard against locking a sector; `AccessBits` presets, decoding in plain language; key files (MIFARE Classic Tool / Proxmark3 lists, JSON per sector); per-card `diversify_key()` |
@@ -94,8 +96,8 @@ port, Linux permissions and troubleshooting.
 - [GNetPlus protocol reference](https://sparkdrago05.github.io/mifarepy/protocol/): frame format, CRC, commands, error codes
 - [Testing without hardware](https://sparkdrago05.github.io/mifarepy/testing/): simulator and pytest fixtures
 - [API reference](https://sparkdrago05.github.io/mifarepy/api/)
-- [Tutorials](https://sparkdrago05.github.io/mifarepy/tutorials/attendance/): RFID attendance on a Raspberry Pi, cashless canteen wallet
-- [Examples](examples/): eleven runnable scripts
+- [Tutorials](https://sparkdrago05.github.io/mifarepy/tutorials/attendance/): RFID attendance on a Raspberry Pi, cashless canteen wallet, a card reader web service
+- [Examples](examples/): twelve runnable scripts
 
 ## Security
 

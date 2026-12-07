@@ -1,6 +1,6 @@
 # Examples
 
-Eleven runnable scripts live in the
+Twelve runnable scripts live in the
 [`examples/`](https://github.com/SparkDrago05/mifarepy/tree/main/examples)
 folder. Each one takes the serial port as an optional argument (default
 `/dev/ttyUSB0`) and uses the factory-default key `FFFFFFFFFFFF`:
@@ -129,6 +129,17 @@ python examples/01_basic_uid.py /dev/ttyUSB0     # Windows: COM3
 
     [:octicons-file-code-24: `11_canteen_wallet.py`](https://github.com/SparkDrago05/mifarepy/blob/main/examples/11_canteen_wallet.py)
 
+-   __12 — Web service__
+
+    ---
+
+    FastAPI service: card fields over HTTP and live taps in the browser. `--simulate` needs no reader.
+    [Tutorial](tutorials/web-service.md).
+
+    `AsyncMifareReader` · `cards()` · `CardSchema`
+
+    [:octicons-file-code-24: `12_fastapi_service.py`](https://github.com/SparkDrago05/mifarepy/blob/main/examples/12_fastapi_service.py)
+
 </div>
 
 ## 01 — Basic card UID
@@ -200,4 +211,12 @@ python examples/11_canteen_wallet.py demo                    # no reader needed
 export CANTEEN_MASTER_KEY=...                                # 32 hex digits, keep it secret
 python examples/11_canteen_wallet.py issue
 python examples/11_canteen_wallet.py pay 120
+```
+
+## 12 — Web service
+
+```bash
+pip install fastapi uvicorn                                   # Python 3.11+
+python examples/12_fastapi_service.py --simulate              # no reader needed
+python examples/12_fastapi_service.py                         # http://127.0.0.1:8000
 ```

@@ -2,7 +2,7 @@
 
 > Typed Python library (Python 3.9+, LGPL-3.0-or-later, depends only on pyserial) for MIFARE Classic 1K/4K cards on GIGA-TMS / PROMAG readers (PCR310U, MF5, MF10) that speak the GNetPlus serial protocol at 19200 baud 8N1.
 
-Install with `pip install mifarepy`. It also installs a `mifarepy` command (`info`, `scan`, `watch`, `read`, `write`, `dump`, `restore`, `access`; `--simulate` needs no hardware; `--keys FILE` loads key files). Import everything from the package root: `from mifarepy import MifareReader, SectorAuth, CardInfo, GNetPlusError, InvalidMessage, AccessBits, KeyRing, UnsafeTrailerError, layout`.
+Install with `pip install mifarepy`. It also installs a `mifarepy` command (`info`, `scan`, `watch`, `read`, `write`, `dump`, `restore`, `access`, `selftest`; `--simulate` needs no hardware; `--keys FILE` loads key files). Import everything from the package root: `from mifarepy import MifareReader, SectorAuth, CardInfo, GNetPlusError, InvalidMessage, AccessBits, KeyRing, UnsafeTrailerError, layout`.
 
 Key facts for correct code:
 
@@ -19,6 +19,8 @@ Key facts for correct code:
 - Keys and access bits: change them with `reader.write_trailer(key_a, key_b, AccessBits.build(data='value', trailer='key-b'))` after authenticating the sector; it refuses invalid access bits always and permanent ones unless `allow_permanent=True` (raises `UnsafeTrailerError`, a `ValueError`), and `write_block()` on a trailer block runs the same check. Data presets: open, read-only, write-b, value, value-decrement, key-b, read-b, locked; trailer presets: transport, key-b, fixed-keys, a-keys, frozen, read-only, permanent. `reader.read_access().describe()` explains a sector; `from mifarepy.access import build_trailer, decode_trailer`.
 - Keys: `KeyRing.load('keys.json' or 'keys.dic')`, `reader.open_sector(sector, ring)` returns `(key_type, key)`; `reader.store_keys(ring)` for `authenticate_sector_cached()`; `from mifarepy.keys import diversify_key` (HMAC-SHA256 per card, a mifarepy pattern, not NXP AN10922). `reader.card_type()` returns '1K', '4K', 'Ultralight' or 'unknown'. On a PCR310U, increment/decrement use read-modify-write and so need the write right: with the `value` preset Key A cannot decrement there; use Key B.
 - Applications: `for event in reader.card_events():` / `async for event in reader.cards():` yield `CardEvent(kind='arrived'|'removed'|'disconnected'|'reconnected', uid, time)`, reconnecting after a USB unplug; `reader.reconnect(attempts, interval)`; methods are thread-safe, and `with reader.session():` holds the reader for a sequence (authenticate then read). `from mifarepy.schema import CardSchema, Field` maps named typed fields (uint8-64, int8-64, bool, date, datetime, str, bytes) to blocks: `schema.read(reader, keys)`, `schema.write(reader, values, keys)`. `from mifarepy.wallet import Wallet`: `Wallet(reader, sector, keys=...)` with `create()`, `balance()`, `top_up()`, `spend()` (raises `InsufficientFundsError`), main + backup value blocks repaired after an interrupted write; needs the write right (Key B with the `value` preset). `reader.try_keys(sector, keys, action)` runs an action with the sector authenticated and switches to the other key if the access bits refuse it (Wallet and CardSchema use it). Simulator: `reader.serial.tear_next_write(keep)`, `unplug()`, `replug()`.
+- asyncio: `from mifarepy.aio import AsyncMifareReader`; `reader = await AsyncMifareReader.auto()` (or `.open(port)`, `.simulated()`); every MifareReader method can be awaited; `async with reader.session():`; `await reader.run(fn, *args)` runs sync code (schema, wallet) with `reader.sync`; `async for event in reader.cards():`.
+- Hardware report: `mifarepy selftest [--write]` checks reader and card (write test restores the sector, never touches trailers); `from mifarepy.selftest import run_selftest`.
 - Raw commands: `reader.sendmsg(QueryMessage.<NAME>, payload)` then `reader.readmsg()`.
 
 ## Docs
@@ -30,11 +32,11 @@ Key facts for correct code:
 - [Command line](https://sparkdrago05.github.io/mifarepy/latest/cli/): the mifarepy command
 - [Keys and access bits](https://sparkdrago05.github.io/mifarepy/latest/keys-and-access/): trailers, presets, key files, diversification
 - [Building applications](https://sparkdrago05.github.io/mifarepy/latest/applications/): card events, reconnect, threads, card schemas, wallet
-- [Tutorial: RFID attendance](https://sparkdrago05.github.io/mifarepy/latest/tutorials/attendance/) and [Tutorial: canteen wallet](https://sparkdrago05.github.io/mifarepy/latest/tutorials/canteen-wallet/)
+- [Tutorial: RFID attendance](https://sparkdrago05.github.io/mifarepy/latest/tutorials/attendance/) [Tutorial: canteen wallet](https://sparkdrago05.github.io/mifarepy/latest/tutorials/canteen-wallet/) and [Tutorial: web service](https://sparkdrago05.github.io/mifarepy/latest/tutorials/web-service/)
 - [Testing without hardware](https://sparkdrago05.github.io/mifarepy/latest/testing/): simulator and pytest fixtures
 - [Hardware & setup](https://sparkdrago05.github.io/mifarepy/latest/hardware/): ports, permissions, troubleshooting
 
 ## Optional
 
-- [Examples](https://github.com/SparkDrago05/mifarepy/tree/main/examples): eleven runnable scripts, including an attendance terminal and a canteen wallet
+- [Examples](https://github.com/SparkDrago05/mifarepy/tree/main/examples): twelve runnable scripts, including an attendance terminal, a canteen wallet and a FastAPI web service
 - [Changelog](https://github.com/SparkDrago05/mifarepy/blob/main/CHANGELOG.md)

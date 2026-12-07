@@ -4,6 +4,24 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+Async and web: an asyncio reader, a self-test to share, and a web service tutorial.
+
+### Added
+- `mifarepy.aio.AsyncMifareReader`: every `MifareReader` method can be awaited;
+  serial I/O runs on the reader's own worker thread. `async with
+  reader.session()`, `await reader.run(fn, ...)` for sync code such as
+  schemas and wallets, `async for event in reader.cards()`,
+  `AsyncMifareReader.auto()`, `.open(port)`, `.simulated()`.
+- `mifarepy selftest [--write]` and `mifarepy.selftest.run_selftest()`: check
+  the reader and card (card type, every sector, access bits, the large 4K
+  sectors) and print a report to share. `--write` writes test data and value
+  blocks to one sector and puts it back; trailers are never written.
+- GitHub issue form "Hardware test report".
+- Tutorial "A card reader web service" and `examples/12_fastapi_service.py`
+  (FastAPI: card fields over HTTP, live taps via server-sent events).
+
 ## [3.5.1] - 2026-12-02
 
 Tutorials, and a fix for wallets and schemas on cards where only Key B may
@@ -321,6 +339,7 @@ First stable release on PyPI, renamed from `pymifare` to `mifarepy`.
 - Python 3 port of gnetplus: GNetPlus protocol framing and CRC, reading card
   serial numbers over USB or RS-232 serial.
 
+[Unreleased]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.1...HEAD
 [3.5.1]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.3.0...v3.4.0
