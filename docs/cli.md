@@ -133,7 +133,7 @@ question (needed in scripts).
 
 ## dump
 
-Reads the whole card and saves it. The file type follows the extension:
+Reads the whole card, or only selected sectors, and saves the result. Use `--sector N` to select a sector; repeat the option to select multiple sectors. The file type follows the extension:
 
 | Extension | Format |
 |---|---|
@@ -149,11 +149,20 @@ $ mifarepy dump card.json
 Saved 1K card 0xD39BC634 to card.json
 
 $ mifarepy dump card.mfd --key A0A1A2A3A4A5 --key FFFFFFFFFFFF
+
+$ mifarepy dump selected.json --sector 1 --sector 2
+  reading sector 2/16: Key A
+  reading sector 3/16: Key A
+Saved 1K card 0xD39BC634 to selected.json
 ```
 
-Pass every key you use with `--key`. If no key opens a sector, the dump says
-so, leaves that sector empty and exits with code 3. Since Key A can't be read
-from a card, the dump stores the key that opened the sector in its trailer.
+Only the selected sectors are read when `--sector` is used. All other
+blocks remain empty (`None` in JSON dumps). If no key opens a selected sector,
+the dump says so and exits with code 3. Unselected sectors do not cause this
+warning.
+
+Pass every key you use with `--key`. Since Key A can't be read from a card,
+the dump stores the key that opened the sector in its trailer.
 
 ## restore
 

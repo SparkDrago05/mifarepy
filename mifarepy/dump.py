@@ -298,13 +298,15 @@ def _with_fallback(reader: MifareReader, sector: int, opened: tuple[str, bytes],
     return None, opened, first
 
 
+
 def read_card(
     reader: MifareReader,
     keys: Keys = DEFAULT_KEYS,
     size: Optional[str] = None,
     progress: Optional[ProgressCallback] = None,
+    sectors: Optional[Sequence[int]] = None,
 ) -> CardDump:
-    """Read every sector the given keys can open.
+    """Read every sector the given keys can open, or only selected sectors.
 
     When the access bits stop the opening key from reading a block, the
     other keys are tried for that block.
@@ -315,32 +317,55 @@ def read_card(
             `KeyRing` with known per-sector keys.
         size: ``'1K'`` or ``'4K'``; detected from the card when None.
         progress: Called as ``progress(sector, total_sectors, key_type_or_None)``.
+        sectors: Only read these sectors (default: all).
 
     Returns:
-        A `CardDump`. Sectors no key opened have None blocks; see
-        `CardDump.unread_sectors()`.
+        A `CardDump`. Unselected sectors and sectors no key opened have
+        None blocks; see `CardDump.unread_sectors()`.
+
+    Raises:
+        ValueError: A sector in *sectors* is not in the card.
     """
     ring = _ring(keys)
     size = size or detect_size(reader)
     uid = reader.get_uid()
     blocks: list[Optional[bytes]] = [None] * total_blocks(size)
     found: dict[int, tuple[Optional[bytes], Optional[bytes]]] = {}
-    sectors = SIZES[size]
-    for sector in range(sectors):
+
+    total_sectors = SIZES[size]
+    targets = list(sectors) if sectors is not None else list(range(total_sectors))
+
+    for sector in targets:
+        if not 0 <= sector < total_sectors:
+            raise ValueError(
+                f'sector {sector} is not in the {size} card '
+                f'(0-{total_sectors - 1})'
+            )
+
+    for sector in targets:
         candidates = ring.candidates(sector)
         opened = _open_sector(reader, sector, candidates)
+
         if progress:
-            progress(sector, sectors, opened[0] if opened else None)
+            progress(sector, total_sectors, opened[0] if opened else None)
+
         if opened is None:
             continue
+
         for rel in range(layout.blocks_in_sector(sector)):
             def read(rel: int = rel) -> bytes:
                 return reader.read_block(rel, raw=True)
-            result, opened, _ = _with_fallback(reader, sector, opened, candidates, read)
+
+            result, opened, _ = _with_fallback(
+                reader, sector, opened, candidates, read
+            )
+
             if result is None:
                 continue
+
             data = result
             key_type, key = opened
+
             if rel == layout.trailer_block(sector):
                 # Key A always reads as zeros: fill in the key that opened the
                 # sector. Key B bytes are as read, unless Key B opened it.
@@ -348,9 +373,10 @@ def read_card(
                 key_b = key if key_type == 'B' else data[10:]
                 data = (key_a or data[:6]) + data[6:10] + key_b
                 found[sector] = (key_a, key_b)
-            blocks[layout.absolute_block(sector, rel)] = data
-    return CardDump(uid, size, blocks, found)
 
+            blocks[layout.absolute_block(sector, rel)] = data
+
+    return CardDump(uid, size, blocks, found)
 
 def write_card(
     reader: MifareReader,

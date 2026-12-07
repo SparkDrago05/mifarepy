@@ -66,6 +66,27 @@ def test_progress_callback():
     assert calls[0] == (0, 16, 'A') and len(calls) == 16
 
 
+def test_read_card_reads_selected_sectors():
+    calls = []
+    dump = read_card(
+        MifareReader.simulated(filled_card()),
+        sectors=[1, 3],
+        progress=lambda i, n, kt: calls.append((i, n, kt)),
+    )
+
+    assert dump.block(1, 0) == bytes([1, 0]) * 8
+    assert dump.block(3, 0) == bytes([3, 0]) * 8
+    assert dump.block(0, 1) is None
+    assert dump.block(2, 0) is None
+    assert calls == [(1, 16, 'A'), (3, 16, 'A')]
+
+
+@pytest.mark.parametrize('sector', [-1, 16])
+def test_read_card_rejects_invalid_selected_sector(sector):
+    with pytest.raises(ValueError, match='not in the 1K card'):
+        read_card(MifareReader.simulated(filled_card()), sectors=[sector])
+
+
 @pytest.mark.parametrize('ext', ['json', 'bin', 'mfd', 'mct'])
 def test_formats_roundtrip(tmp_path, ext):
     card = filled_card()
@@ -234,6 +255,32 @@ def test_cli_dump_and_restore(run, tmp_path):
     code, out, _ = run('restore', str(path), '--yes')
     assert code == 0 and 'Restored' in out
     assert run.state['card'].read(7, 2) == bytes([7, 2]) * 8
+
+
+def test_cli_dump_selected_sectors(run, tmp_path):
+    path = tmp_path / 'selected.json'
+    code, out, _ = run(
+        'dump', str(path), '--sector', '1', '--sector', '2'
+    )
+
+    assert code == 0
+    assert 'Saved 1K card' in out
+    assert 'Warning:' not in out
+
+    dump = CardDump.load(path)
+    assert dump.block(1, 0) == bytes([1, 0]) * 8
+    assert dump.block(2, 0) == bytes([2, 0]) * 8
+    assert dump.block(0, 1) is None
+    assert dump.block(3, 0) is None
+
+
+def test_cli_dump_rejects_invalid_sector(run, tmp_path):
+    code, _, err = run(
+        'dump', str(tmp_path / 'invalid.json'), '--sector', '16'
+    )
+
+    assert code == 1
+    assert 'not in the 1K card (0-15)' in err
 
 
 def test_cli_dump_partial_and_bad_files(run, tmp_path):
