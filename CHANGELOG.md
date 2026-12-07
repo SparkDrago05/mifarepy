@@ -11,6 +11,10 @@ All notable changes to mifarepy are documented here. The format follows
   keys, an allow-list with days, hours and end dates, instant revocation, a
   log of every attempt, and a stand-in for the door relay (`demo` runs it on
   the simulator).
+- Contributing guide section "AI-assisted contributions": AI tools are
+  welcome, contributors stay responsible for what they submit, and hardware
+  results must come from real, unedited runs. Pull-request template
+  checklist; the hardware-report form asks to confirm a real run.
 - Contributing guide section "Test on your hardware"; pinned GitHub issues
   asking for `mifarepy selftest` reports from MIFARE Classic 4K cards and from
   readers other than the PCR310U.
