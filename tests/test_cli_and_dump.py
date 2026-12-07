@@ -63,7 +63,7 @@ def test_read_card_rejects_bad_key():
 def test_progress_callback():
     calls = []
     read_card(MifareReader.simulated(), progress=lambda i, n, kt: calls.append((i, n, kt)))
-    assert calls[0] == (0, 16, 'A') and len(calls) == 16
+    assert calls == [(i, 16, 'A') for i in range(16)]
 
 
 def test_read_card_reads_selected_sectors():
@@ -78,7 +78,7 @@ def test_read_card_reads_selected_sectors():
     assert dump.block(3, 0) == bytes([3, 0]) * 8
     assert dump.block(0, 1) is None
     assert dump.block(2, 0) is None
-    assert calls == [(1, 16, 'A'), (3, 16, 'A')]
+    assert calls == [(0, 2, 'A'), (1, 2, 'A')]
 
 
 @pytest.mark.parametrize('sector', [-1, 16])

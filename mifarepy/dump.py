@@ -342,12 +342,12 @@ def read_card(
                 f'(0-{total_sectors - 1})'
             )
 
-    for sector in targets:
+    for n, sector in enumerate(targets):
         candidates = ring.candidates(sector)
         opened = _open_sector(reader, sector, candidates)
 
         if progress:
-            progress(sector, total_sectors, opened[0] if opened else None)
+            progress(n, len(targets), opened[0] if opened else None)
 
         if opened is None:
             continue
