@@ -274,6 +274,23 @@ def test_cli_dump_selected_sectors(run, tmp_path):
     assert dump.block(3, 0) is None
 
 
+def test_cli_dump_ignores_unselected_unreadable_sector(run, tmp_path):
+    run.state['card'].set_trailer(5, key_a=SECRET, key_b=SECRET)
+
+    path = tmp_path / 'selected.json'
+    code, out, err = run(
+        'dump', str(path), '--sector', '1', '--sector', '2'
+    )
+
+    assert code == 0
+    assert 'Warning:' not in out
+    assert 'Warning:' not in err
+
+    dump = CardDump.load(path)
+    assert dump.block(1, 0) is not None
+    assert dump.block(2, 0) is not None
+    assert dump.block(5, 0) is None
+
 def test_cli_dump_rejects_invalid_sector(run, tmp_path):
     code, _, err = run(
         'dump', str(tmp_path / 'invalid.json'), '--sector', '16'
