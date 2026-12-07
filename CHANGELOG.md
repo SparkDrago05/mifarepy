@@ -4,6 +4,17 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Tutorial "Door access controller" and `examples/13_door_access.py`: per-card
+  keys, an allow-list with days, hours and end dates, instant revocation, a
+  log of every attempt, and a stand-in for the door relay (`demo` runs it on
+  the simulator).
+- Contributing guide section "Test on your hardware"; pinned GitHub issues
+  asking for `mifarepy selftest` reports from MIFARE Classic 4K cards and from
+  readers other than the PCR310U.
+
 ## [3.6.0] - 2026-12-07
 
 Async and web: an asyncio reader, a self-test to share, and a web service tutorial.
@@ -341,6 +352,7 @@ First stable release on PyPI, renamed from `pymifare` to `mifarepy`.
 - Python 3 port of gnetplus: GNetPlus protocol framing and CRC, reading card
   serial numbers over USB or RS-232 serial.
 
+[Unreleased]: https://github.com/SparkDrago05/mifarepy/compare/v3.6.0...HEAD
 [3.6.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.1...v3.6.0
 [3.5.1]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.4.0...v3.5.0
