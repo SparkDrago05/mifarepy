@@ -208,9 +208,9 @@ def _load_example():
 
 
 def test_fastapi_example():
+    example = _load_example()                      # skips when FastAPI is not installed
     from fastapi.testclient import TestClient
 
-    example = _load_example()
     readers = []
 
     async def open_reader():
