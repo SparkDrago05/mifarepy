@@ -4,9 +4,11 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.6.0] - 2026-12-07
 
 Async and web: an asyncio reader, a self-test to share, and a web service tutorial.
+Checked on a PROMAG PCR310U (firmware `PGM0487 V1.4R0`): `selftest --write`,
+concurrent async sessions, and the web service with live events.
 
 ### Added
 - `mifarepy.aio.AsyncMifareReader`: every `MifareReader` method can be awaited;
@@ -339,7 +341,7 @@ First stable release on PyPI, renamed from `pymifare` to `mifarepy`.
 - Python 3 port of gnetplus: GNetPlus protocol framing and CRC, reading card
   serial numbers over USB or RS-232 serial.
 
-[Unreleased]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.1...HEAD
+[3.6.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.1...v3.6.0
 [3.5.1]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.3.0...v3.4.0

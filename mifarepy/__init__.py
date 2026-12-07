@@ -39,7 +39,7 @@ from .protocol import (
 from .reader import CardEvent, MifareReader
 from .trace import disable_wire_trace, enable_wire_trace
 
-__version__ = '3.5.1'
+__version__ = '3.6.0'
 
 __all__ = [
     'AccessBits',
