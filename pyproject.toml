@@ -63,6 +63,9 @@ dev = [
   "ruff",
   "mypy",
   "types-pyserial",
+  # for testing examples/12_fastapi_service.py (skipped on older Pythons)
+  "fastapi; python_version >= '3.11'",
+  "httpx; python_version >= '3.11'",
 ]
 docs = [
   "mkdocs-material",

@@ -23,6 +23,7 @@ mifarepy dump FILE                save the whole card (.json, .bin, .mfd, .mct)
 mifarepy restore FILE             write a saved dump's data blocks back
 mifarepy access [SECTOR ...]      explain who may read, write and change each block
 mifarepy access --decode HEX      explain access bytes without a reader
+mifarepy selftest [--write]       check reader and card; print a report to share
 ```
 
 Global options: ``--port`` (default: find the reader automatically),
@@ -372,6 +373,23 @@ def cmd_access(reader: MifareReader, args: argparse.Namespace) -> int:
     return 0 if not problems else 3
 
 
+def cmd_selftest(reader: MifareReader, args: argparse.Namespace) -> int:
+    from .selftest import run_selftest
+
+    if args.write:
+        _confirm(args, 'The write test overwrites the data blocks of one sector and then puts them back. '
+                       'Trailers are never written. Continue?')
+    say = None if args.json else (lambda msg: print(f'  {msg}...', file=sys.stderr, flush=True))
+    report = run_selftest(reader, write=args.write, sector=args.sector, keys=_keys(args), progress=say)
+    if args.json:
+        print(json.dumps(report.to_dict()))
+    else:
+        print(report.to_text())
+        print('\nTo share it: https://github.com/SparkDrago05/mifarepy/issues/new?template=hardware-report.yml',
+              file=sys.stderr)
+    return 0 if report.ok else 1
+
+
 def _classic_size(reader: MifareReader) -> str:
     kind = reader.card_type()
     if kind == 'Ultralight':
@@ -443,12 +461,19 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument('sectors', nargs='*', type=int, metavar='SECTOR', help='sectors to show (default: all)')
     p.add_argument('--decode', metavar='HEX',
                    help='explain these access bytes (e.g. FF078069) without a reader or card')
+
+    p = sub.add_parser('selftest', parents=[common, keyed, confirm],
+                       help='check the reader and card, and print a report to share')
+    p.add_argument('--write', action='store_true',
+                   help='also write one sector and put it back (trailers are never written)')
+    p.add_argument('--sector', type=int, help='sector for the write test (default: the last one)')
     return parser
 
 
 COMMANDS: dict[str, Callable[[MifareReader, argparse.Namespace], int]] = {
     'info': cmd_info, 'scan': cmd_scan, 'watch': cmd_watch, 'read': cmd_read,
     'write': cmd_write, 'dump': cmd_dump, 'restore': cmd_restore, 'access': cmd_access,
+    'selftest': cmd_selftest,
 }
 
 
