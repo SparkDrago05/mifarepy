@@ -4,6 +4,12 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Expanded the Windows hardware guide with PL2303 driver installation, COM port
+  checks and fixes for missing, busy and incorrectly identified ports.
+
 ## [3.6.0] - 2026-12-07
 
 Async and web: an asyncio reader, a self-test to share, and a web service tutorial.
