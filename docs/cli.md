@@ -205,8 +205,8 @@ $ mifarepy selftest --write
 mifarepy selftest
 =================
 mifarepy   3.6.0
-python     3.12.3
-os         Linux 6.8.0 (x86_64)
+python     3.13.15
+os         Linux 7.0.0-44-generic (x86_64)
 port       /dev/ttyUSB0
 firmware   PGM0487 V1.4R0 (Build:110609)
 card       1K

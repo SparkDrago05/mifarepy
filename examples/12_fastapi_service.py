@@ -53,18 +53,26 @@ class MemberFields(BaseModel):
 
 
 class Hub:
-    """One task watches the reader; every /events client gets a copy of each event."""
+    """One task watches the reader; every /events client gets a copy of each event.
+
+    A client that connects while a card is on the reader first gets that
+    card's 'arrived' event, so a page opened late still shows it.
+    """
 
     def __init__(self) -> None:
         self.listeners: set[asyncio.Queue] = set()
+        self.present = None            # the last 'arrived' event, while that card is still there
 
     async def watch(self, reader: AsyncMifareReader) -> None:
         async for event in reader.cards():
+            self.present = event if event.kind == 'arrived' else None
             for queue in list(self.listeners):
                 queue.put_nowait(event)
 
     async def subscribe(self) -> AsyncIterator:
         queue: asyncio.Queue = asyncio.Queue()
+        if self.present is not None:
+            queue.put_nowait(self.present)
         self.listeners.add(queue)
         try:
             while True:

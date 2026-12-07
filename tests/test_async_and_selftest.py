@@ -256,4 +256,12 @@ def test_fastapi_example_event_hub():
 
     event = run(main())
     assert isinstance(event, CardEvent) and event.kind == 'arrived' and event.uid == '0x0000000C'
-    assert hub.listeners == set()
+    assert hub.listeners == set() and hub.present is event
+
+    async def late_subscriber():               # connects after the card arrived
+        stream = hub.subscribe()
+        replay = await stream.__anext__()
+        await stream.aclose()
+        return replay
+
+    assert run(late_subscriber()) is event
