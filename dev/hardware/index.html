@@ -1656,16 +1656,52 @@ the port name, as below.</p>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>Open <strong>Device Manager → Ports (COM &amp; LPT)</strong>. The reader shows up as
-<em>Prolific USB-to-Serial Comm Port (COM3)</em> or similar. Use that name:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">MifareReader</span><span class="p">(</span><span class="s1">'COM3'</span><span class="p">)</span>
+<ol>
+<li>Install the current PL2303 driver through Windows Update, or download it
+   from the <a href="https://www.prolific.com.tw/en/products/smart-i-o-solution-en/usb-1-1-to-uart-serial-printer/">official Prolific PL2303 downloads</a>.
+   Reconnect the reader after installing the driver.</li>
+<li>Open <strong>Device Manager</strong> (<span class="keys"><kbd class="key-windows">Win</kbd><span>+</span><kbd class="key-x">X</kbd></span>, then <strong>Device Manager</strong>) and expand
+   <strong>Ports (COM &amp; LPT)</strong>. The reader appears as <em>Prolific USB-to-Serial
+   Comm Port (COM3)</em> or similar; the COM number can be different. If it is
+   under <strong>Other devices</strong> or has a yellow warning icon, Windows has not
+   installed a working driver yet.</li>
+<li>Check the port shown in Device Manager (replace <code>COM3</code> with yours):</li>
+</ol>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>mifarepy<span class="w"> </span>info<span class="w"> </span>--port<span class="w"> </span>COM3
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>python<span class="w"> </span>-m<span class="w"> </span>serial.tools.list_ports<span class="w"> </span>-v
 </span></code></pre></div>
-<p>If it shows a yellow warning icon, install the current Prolific PL2303
-driver from Windows Update or the Prolific website.</p>
+<p>Or pass it explicitly from Python:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">mifarepy</span><span class="w"> </span><span class="kn">import</span> <span class="n">MifareReader</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">with</span> <span class="n">MifareReader</span><span class="p">(</span><span class="s1">'COM3'</span><span class="p">)</span> <span class="k">as</span> <span class="n">reader</span><span class="p">:</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">get_version</span><span class="p">())</span>
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Error or symptom</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>could not open port 'COM3'</code> or <code>FileNotFoundError</code></td>
+<td>Check that <code>COM3</code> is the port currently shown in Device Manager. Reconnect the reader and reinstall the PL2303 driver if no COM port appears.</td>
+</tr>
+<tr>
+<td><code>PermissionError(13, 'Access is denied', ...)</code></td>
+<td>Another program has the port open. Close serial terminals, other mifarepy commands and reader utilities, then try again. A COM port can only be opened by one program at a time.</td>
+</tr>
+<tr>
+<td><code>ReaderNotFoundError</code> despite a COM port appearing</td>
+<td>A COM port alone does not prove that the device speaks GNetPlus. Check the reader model and cable, then pass its port explicitly instead of using auto-detection.</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="tabbed-block">
 <p>Recent macOS versions include a PL2303 driver. Look for the device with:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ls<span class="w"> </span>/dev/cu.usbserial*
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ls<span class="w"> </span>/dev/cu.usbserial*
 </span></code></pre></div>
 <p>and pass that path, e.g. <code>MifareReader('/dev/cu.usbserial-1410')</code>.</p>
 </div>
@@ -1674,14 +1710,14 @@ driver from Windows Update or the Prolific website.</p>
 <h2 id="permissions-linux">Permissions (Linux)<a class="headerlink" href="#permissions-linux" title="Permanent link">&para;</a></h2>
 <p>Serial devices belong to the <code>dialout</code> group (<code>uucp</code> on Arch). Add your user
 once, then log out and back in:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sudo<span class="w"> </span>usermod<span class="w"> </span>-aG<span class="w"> </span>dialout<span class="w"> </span><span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>usermod<span class="w"> </span>-aG<span class="w"> </span>dialout<span class="w"> </span><span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span>
 </span></code></pre></div>
 <h3 id="stable-device-name-optional">Stable device name (optional)<a class="headerlink" href="#stable-device-name-optional" title="Permanent link">&para;</a></h3>
 <p><code>/dev/ttyUSB0</code> can change when you plug in other USB-serial devices. A udev
 rule gives the reader a fixed name:</p>
-<div class="language-bash highlight"><span class="filename">/etc/udev/rules.d/99-promag.rules</span><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">SUBSYSTEM</span><span class="o">==</span><span class="s2">"tty"</span>,<span class="w"> </span>ATTRS<span class="o">{</span>idVendor<span class="o">}==</span><span class="s2">"067b"</span>,<span class="w"> </span>ATTRS<span class="o">{</span>idProduct<span class="o">}==</span><span class="s2">"2303"</span>,<span class="w"> </span><span class="nv">SYMLINK</span><span class="o">+=</span><span class="s2">"promag"</span>,<span class="w"> </span><span class="nv">GROUP</span><span class="o">=</span><span class="s2">"dialout"</span>,<span class="w"> </span><span class="nv">MODE</span><span class="o">=</span><span class="s2">"0660"</span>
+<div class="language-bash highlight"><span class="filename">/etc/udev/rules.d/99-promag.rules</span><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nv">SUBSYSTEM</span><span class="o">==</span><span class="s2">"tty"</span>,<span class="w"> </span>ATTRS<span class="o">{</span>idVendor<span class="o">}==</span><span class="s2">"067b"</span>,<span class="w"> </span>ATTRS<span class="o">{</span>idProduct<span class="o">}==</span><span class="s2">"2303"</span>,<span class="w"> </span><span class="nv">SYMLINK</span><span class="o">+=</span><span class="s2">"promag"</span>,<span class="w"> </span><span class="nv">GROUP</span><span class="o">=</span><span class="s2">"dialout"</span>,<span class="w"> </span><span class="nv">MODE</span><span class="o">=</span><span class="s2">"0660"</span>
 </span></code></pre></div>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>sudo<span class="w"> </span>udevadm<span class="w"> </span>control<span class="w"> </span>--reload-rules<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>udevadm<span class="w"> </span>trigger
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>sudo<span class="w"> </span>udevadm<span class="w"> </span>control<span class="w"> </span>--reload-rules<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>udevadm<span class="w"> </span>trigger
 </span></code></pre></div>
 <p>Now use <code>MifareReader('/dev/promag')</code>.</p>
 <div class="admonition note">
@@ -1786,7 +1822,8 @@ match on <code>ATTRS{serial}</code> as well.</p>
     <nav>
       
         <a href="mailto:69835321+sparkdrago05@users.noreply.github.com">Huzaifa Farooq</a>, 
-        <a href="mailto:huzaifa.farooq05@gmail.com">Huzaifa Farooq</a>
+        <a href="mailto:huzaifa.farooq05@gmail.com">Huzaifa Farooq</a>, 
+        <a href="mailto:74843284+qorud02@users.noreply.github.com">배경한 | Kyunghan Bae</a>
     </nav>
   </span>
 
