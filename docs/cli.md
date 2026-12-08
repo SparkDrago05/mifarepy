@@ -143,18 +143,22 @@ Reads the whole card, or only selected sectors, and saves the result. Use `--sec
 
 ```text
 $ mifarepy dump card.json
-  reading sector 1/16: Key A
+  reading sector 0 (1/16): Key A
   ...
-  reading sector 16/16: Key A
+  reading sector 15 (16/16): Key A
 Saved 1K card 0xD39BC634 to card.json
 
 $ mifarepy dump card.mfd --key A0A1A2A3A4A5 --key FFFFFFFFFFFF
 
 $ mifarepy dump selected.json --sector 1 --sector 2
-  reading sector 2/16: Key A
-  reading sector 3/16: Key A
+  reading sector 1 (1/2): Key A
+  reading sector 2 (2/2): Key A
 Saved 1K card 0xD39BC634 to selected.json
 ```
+
+A partial dump cannot be saved as `.bin`, `.mfd` or `.dump`: raw formats
+represent unread blocks as zeros, which could overwrite data during restore.
+Use `.json` or `.mct` to preserve unread blocks.
 
 Only the selected sectors are read when `--sector` is used. All other
 blocks remain empty (`None` in JSON dumps). If no key opens a selected sector,

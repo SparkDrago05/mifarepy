@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import Any, Callable, Optional, Sequence
 
 from . import __version__, layout
@@ -279,11 +280,23 @@ def _progress(args: argparse.Namespace, verb: str) -> Optional[Callable[[int, in
 
     def report(i: int, total: int, key_type: Optional[str]) -> None:
         state = f'Key {key_type}' if key_type else 'no key worked'
-        print(f'  {verb} sector {i + 1}/{total}: {state}', file=sys.stderr, flush=True)
+        sector = args.sectors[i] if args.sectors is not None else i
+        print(
+            f'  {verb} sector {sector} ({i + 1}/{total}): {state}',
+            file=sys.stderr,
+            flush=True,
+        )
     return report
 
 
 def cmd_dump(reader: MifareReader, args: argparse.Namespace) -> int:
+    suffix = Path(args.file).suffix.lower()
+    if args.sectors is not None and suffix in {'.bin', '.mfd', '.dump'}:
+        raise CliError(
+            'Partial dumps cannot be saved in raw formats because unread '
+            'blocks would become zeros; use .json or .mct instead.'
+        )
+
     try:
         dump = read_card(
             reader,

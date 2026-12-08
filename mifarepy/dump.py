@@ -298,7 +298,6 @@ def _with_fallback(reader: MifareReader, sector: int, opened: tuple[str, bytes],
     return None, opened, first
 
 
-
 def read_card(
     reader: MifareReader,
     keys: Keys = DEFAULT_KEYS,
@@ -377,6 +376,7 @@ def read_card(
             blocks[layout.absolute_block(sector, rel)] = data
 
     return CardDump(uid, size, blocks, found)
+
 
 def write_card(
     reader: MifareReader,

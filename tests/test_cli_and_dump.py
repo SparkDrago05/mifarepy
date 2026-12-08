@@ -248,7 +248,7 @@ def test_cli_write_interactive_confirmation(run, monkeypatch):
 def test_cli_dump_and_restore(run, tmp_path):
     path = tmp_path / 'card.json'
     code, out, err = run('dump', str(path))
-    assert code == 0 and 'Saved 1K card 0xD39BC634' in out and 'reading sector 16/16' in err
+    assert code == 0 and 'Saved 1K card 0xD39BC634' in out and 'reading sector 15 (16/16)' in err
     assert CardDump.load(path).block(7, 2) == bytes([7, 2]) * 8
 
     run.state['card'] = SimulatedCard(uid='0x0BADCAFE')
@@ -368,3 +368,14 @@ def test_cli_version_and_module_entry_point():
     assert out.returncode == 0 and out.stdout.startswith('mifarepy ')
     out = subprocess.run([sys.executable, '-m', 'mifarepy', 'scan', '--simulate'], capture_output=True, text=True)
     assert out.returncode == 0 and out.stdout.strip() == '0xD39BC634'
+
+@pytest.mark.parametrize('ext', ['bin', 'mfd', 'dump'])
+def test_cli_dump_rejects_partial_raw_formats(run, tmp_path, ext):
+    path = tmp_path / f'partial.{ext}'
+    code, out, err = run(
+        'dump', str(path), '--sector', '1', '--sector', '2'
+    )
+    assert code == 1
+    assert 'Partial dumps cannot be saved in raw formats' in (out + err)
+    assert 'use .json or .mct instead' in (out + err)
+    assert not path.exists()
