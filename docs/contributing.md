@@ -57,15 +57,21 @@ mifarepy selftest --write    # also writes one sector and puts it back (use a sp
 
 ## 🚧 Writing Code
 
-- Follow **PEP8** style; project uses **Pycharm** (auto-format) and **Flake8** (linting).
-- Write clear, modular code with meaningful names and docstrings.
-- Add or update **pytest** tests under `tests/` to cover new behavior.
-- Ensure all tests pass:
+- Set up with `pip install -e ".[dev,docs]"`.
+- Write clear code with meaningful names and Google-style docstrings.
+- Add or update **pytest** tests under `tests/`. The built-in simulator lets
+  you test almost everything without a reader.
+- Before opening a pull request, run all four checks:
 
   ```bash
-  pytest --maxfail=1 --disable-warnings -q
+  pytest
+  ruff check .
+  mypy
+  mkdocs build --strict
   ```
 
+- Keep the README, the docs, both `llms.txt` files and the CHANGELOG in step
+  with the change.
 - Maintain or improve code coverage, especially for critical paths.
 
 ---
@@ -87,6 +93,31 @@ mifarepy selftest --write    # also writes one sector and puts it back (use a sp
   - Summarize the change, motivation, and any linking issue.
   - List manual testing steps, if applicable.
 - Respond to review feedback and update your PR until approved.
+
+---
+
+## 🤖 AI-assisted contributions
+
+AI tools (assistants, code completion, chat models) are welcome. What matters
+is the quality of what you submit, and that you stand behind it.
+
+- **You are responsible for your contribution.** Understand every line you
+  submit, run the checks above, and be ready to explain and change it in
+  review. "The AI wrote it" is not an answer to a review question.
+- **Mentioning AI help is welcome but not required.** A pull request is judged
+  on its quality, its tests and its results.
+- **Hardware results must be real.** `mifarepy selftest` output, NAK codes,
+  firmware versions and reader behaviour in issues, reports and pull requests
+  must come from your own run on a real reader, pasted unedited. Never
+  generate, guess or "tidy up" them: the docs and the simulator are built from
+  these reports, and an invented one misleads everyone who relies on them.
+- **No unattended automation.** Don't open pull requests, issues or comments
+  with an automated agent unless a person has read and checked them first.
+- **Keep it focused.** Small pull requests that solve one issue are easier to
+  review than large generated rewrites.
+
+Maintainers may close contributions that don't follow these points without a
+detailed review.
 
 ---
 

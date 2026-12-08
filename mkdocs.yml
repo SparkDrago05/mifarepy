@@ -75,6 +75,7 @@ nav:
       - RFID attendance on a Raspberry Pi: tutorials/attendance.md
       - Cashless canteen wallet: tutorials/canteen-wallet.md
       - A card reader web service: tutorials/web-service.md
+      - Door access controller: tutorials/door-access.md
       - MIFARE Classic primer: mifare-classic.md
       - Testing without hardware: testing.md
       - Examples: examples.md

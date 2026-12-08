@@ -96,8 +96,8 @@ port, Linux permissions and troubleshooting.
 - [GNetPlus protocol reference](https://sparkdrago05.github.io/mifarepy/protocol/): frame format, CRC, commands, error codes
 - [Testing without hardware](https://sparkdrago05.github.io/mifarepy/testing/): simulator and pytest fixtures
 - [API reference](https://sparkdrago05.github.io/mifarepy/api/)
-- [Tutorials](https://sparkdrago05.github.io/mifarepy/tutorials/attendance/): RFID attendance on a Raspberry Pi, cashless canteen wallet, a card reader web service
-- [Examples](examples/): twelve runnable scripts
+- [Tutorials](https://sparkdrago05.github.io/mifarepy/tutorials/attendance/): RFID attendance on a Raspberry Pi, cashless canteen wallet, a card reader web service, a door access controller
+- [Examples](examples/): thirteen runnable scripts
 
 ## Security
 

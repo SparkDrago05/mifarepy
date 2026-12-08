@@ -553,7 +553,7 @@ def test_wallet_and_schema_with_write_b_access():
 
 # --- tutorial examples run end to end on the simulator ---------------------------------
 
-@pytest.mark.parametrize('script', ['10_attendance.py', '11_canteen_wallet.py'])
+@pytest.mark.parametrize('script', ['10_attendance.py', '11_canteen_wallet.py', '13_door_access.py'])
 def test_tutorial_demos(script, capsys):
     import importlib.util
     import pathlib
@@ -566,5 +566,29 @@ def test_tutorial_demos(script, capsys):
     out = capsys.readouterr().out
     if script.startswith('10'):
         assert out.count('Ayesha Khan') >= 4 and 'OUT' in out and 'Bilal Ahmed' in out
-    else:
+    elif script.startswith('11'):
         assert 'balance 3.80' in out and 'declined' in out and 'repaired' in out and 'Key error' in out
+    else:
+        assert out.count('OPEN') == 2 and 'not allowed on mon' in out and '8:00-18:00 only' in out
+        assert 'card not issued by this system' in out and 'card revoked' in out
+
+
+def test_door_access_rules():
+    import importlib.util
+    import pathlib
+
+    path = pathlib.Path(__file__).parent.parent / 'examples' / '13_door_access.py'
+    spec = importlib.util.spec_from_file_location('door', path)
+    door = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(door)
+    assert door.parse_days('mon-fri') == 0b0011111 and door.parse_days('sat,sun') == 0b1100000
+    assert door.parse_days('wed') == 0b0000100
+    db = door.open_db(':memory:')
+    db.execute("INSERT INTO people VALUES (1, 'A', '0x01', 127, 8, 18, '2026-12-31', 0)")
+    monday = dt.datetime(2026, 12, 7, 9, 0)
+    assert door.decide(db, '0x01', 1, monday) == (True, 'A')
+    assert 'different card' in door.decide(db, '0x02', 1, monday)[1]
+    assert 'expired' in door.decide(db, '0x01', 1, dt.datetime(2027, 1, 4, 9, 0))[1]
+    assert 'allow-list' in door.decide(db, '0x01', 2, monday)[1]
+    door.revoke(db, 9)
+    assert door.show_log(db) == []

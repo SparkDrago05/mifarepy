@@ -10,6 +10,25 @@ All notable changes to mifarepy are documented here. The format follows
 - Expanded the Windows hardware guide with PL2303 driver installation, COM port
   checks and fixes for missing, busy and incorrectly identified ports.
 
+## [3.7.0] - 2026-12-08
+
+Door access, and guidelines for contributors. The door example was run on a
+PROMAG PCR310U (firmware `PGM0487 V1.4R0`): enrol, open, revoke, re-enrol and
+reset.
+
+### Added
+- Tutorial "Door access controller" and `examples/13_door_access.py`: per-card
+  keys, an allow-list with days, hours and end dates, instant revocation, a
+  log of every attempt, and a stand-in for the door relay (`demo` runs it on
+  the simulator).
+- Contributing guide section "AI-assisted contributions": AI tools are
+  welcome, contributors stay responsible for what they submit, and hardware
+  results must come from real, unedited runs. Pull-request template
+  checklist; the hardware-report form asks to confirm a real run.
+- Contributing guide section "Test on your hardware"; pinned GitHub issues
+  asking for `mifarepy selftest` reports from MIFARE Classic 4K cards and from
+  readers other than the PCR310U.
+
 ## [3.6.0] - 2026-12-07
 
 Async and web: an asyncio reader, a self-test to share, and a web service tutorial.
@@ -347,6 +366,8 @@ First stable release on PyPI, renamed from `pymifare` to `mifarepy`.
 - Python 3 port of gnetplus: GNetPlus protocol framing and CRC, reading card
   serial numbers over USB or RS-232 serial.
 
+[Unreleased]: https://github.com/SparkDrago05/mifarepy/compare/v3.7.0...HEAD
+[3.7.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.1...v3.6.0
 [3.5.1]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.4.0...v3.5.0

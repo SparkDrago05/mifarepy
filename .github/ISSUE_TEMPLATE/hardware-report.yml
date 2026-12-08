@@ -43,3 +43,10 @@ body:
     id: notes
     attributes:
       label: Anything else you noticed
+  - type: checkboxes
+    id: real
+    attributes:
+      label: Confirmation
+      options:
+        - label: This output is from a real run on my reader and card, pasted without edits (apart from hiding the UID)
+          required: true

@@ -1,6 +1,6 @@
 # Examples
 
-Twelve runnable scripts live in the
+Thirteen runnable scripts live in the
 [`examples/`](https://github.com/SparkDrago05/mifarepy/tree/main/examples)
 folder. Each one takes the serial port as an optional argument (default
 `/dev/ttyUSB0`) and uses the factory-default key `FFFFFFFFFFFF`:
@@ -140,6 +140,17 @@ python examples/01_basic_uid.py /dev/ttyUSB0     # Windows: COM3
 
     [:octicons-file-code-24: `12_fastapi_service.py`](https://github.com/SparkDrago05/mifarepy/blob/main/examples/12_fastapi_service.py)
 
+-   __13 — Door access__
+
+    ---
+
+    Per-card keys, an allow-list with days and hours, revocation and a log. `demo` needs no reader.
+    [Tutorial](tutorials/door-access.md).
+
+    `diversify_key()` · `write_trailer()` · `card_events()`
+
+    [:octicons-file-code-24: `13_door_access.py`](https://github.com/SparkDrago05/mifarepy/blob/main/examples/13_door_access.py)
+
 </div>
 
 ## 01 — Basic card UID
@@ -219,4 +230,13 @@ python examples/11_canteen_wallet.py pay 120
 pip install fastapi uvicorn                                   # Python 3.11+
 python examples/12_fastapi_service.py --simulate              # no reader needed
 python examples/12_fastapi_service.py                         # http://127.0.0.1:8000
+```
+
+## 13 — Door access
+
+```bash
+python examples/13_door_access.py demo                        # no reader needed
+export DOOR_MASTER_KEY=...                                    # 32 hex digits, keep it secret
+python examples/13_door_access.py enrol 1042 "Ayesha Khan" --days mon-fri --hours 8-18
+python examples/13_door_access.py run
 ```
