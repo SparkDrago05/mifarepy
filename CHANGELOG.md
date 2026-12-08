@@ -4,7 +4,11 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.7.0] - 2026-12-08
+
+Door access, and guidelines for contributors. The door example was run on a
+PROMAG PCR310U (firmware `PGM0487 V1.4R0`): enrol, open, revoke, re-enrol and
+reset.
 
 ### Added
 - Tutorial "Door access controller" and `examples/13_door_access.py`: per-card
@@ -356,7 +360,7 @@ First stable release on PyPI, renamed from `pymifare` to `mifarepy`.
 - Python 3 port of gnetplus: GNetPlus protocol framing and CRC, reading card
   serial numbers over USB or RS-232 serial.
 
-[Unreleased]: https://github.com/SparkDrago05/mifarepy/compare/v3.6.0...HEAD
+[3.7.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.1...v3.6.0
 [3.5.1]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.4.0...v3.5.0
