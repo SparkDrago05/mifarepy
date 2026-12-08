@@ -4,6 +4,12 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Expanded the Windows hardware guide with PL2303 driver installation, COM port
+  checks and fixes for missing, busy and incorrectly identified ports.
+
 ## [3.7.0] - 2026-12-08
 
 Door access, and guidelines for contributors. The door example was run on a
@@ -360,6 +366,7 @@ First stable release on PyPI, renamed from `pymifare` to `mifarepy`.
 - Python 3 port of gnetplus: GNetPlus protocol framing and CRC, reading card
   serial numbers over USB or RS-232 serial.
 
+[Unreleased]: https://github.com/SparkDrago05/mifarepy/compare/v3.7.0...HEAD
 [3.7.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.1...v3.6.0
 [3.5.1]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.0...v3.5.1

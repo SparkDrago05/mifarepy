@@ -69,15 +69,35 @@ the port name, as below.
 
 === "Windows"
 
-    Open **Device Manager → Ports (COM & LPT)**. The reader shows up as
-    *Prolific USB-to-Serial Comm Port (COM3)* or similar. Use that name:
+    1. Install the current PL2303 driver through Windows Update, or download it
+       from the [official Prolific PL2303 downloads](https://www.prolific.com.tw/en/products/smart-i-o-solution-en/usb-1-1-to-uart-serial-printer/).
+       Reconnect the reader after installing the driver.
+    2. Open **Device Manager** (++win+x++, then **Device Manager**) and expand
+       **Ports (COM & LPT)**. The reader appears as *Prolific USB-to-Serial
+       Comm Port (COM3)* or similar; the COM number can be different. If it is
+       under **Other devices** or has a yellow warning icon, Windows has not
+       installed a working driver yet.
+    3. Check the port shown in Device Manager (replace `COM3` with yours):
 
-    ```python
-    MifareReader('COM3')
-    ```
+       ```bash
+       mifarepy info --port COM3
+       python -m serial.tools.list_ports -v
+       ```
 
-    If it shows a yellow warning icon, install the current Prolific PL2303
-    driver from Windows Update or the Prolific website.
+       Or pass it explicitly from Python:
+
+       ```python
+       from mifarepy import MifareReader
+
+       with MifareReader('COM3') as reader:
+           print(reader.get_version())
+       ```
+
+    | Error or symptom | What to do |
+    |---|---|
+    | `could not open port 'COM3'` or `FileNotFoundError` | Check that `COM3` is the port currently shown in Device Manager. Reconnect the reader and reinstall the PL2303 driver if no COM port appears. |
+    | `PermissionError(13, 'Access is denied', ...)` | Another program has the port open. Close serial terminals, other mifarepy commands and reader utilities, then try again. A COM port can only be opened by one program at a time. |
+    | `ReaderNotFoundError` despite a COM port appearing | A COM port alone does not prove that the device speaks GNetPlus. Check the reader model and cable, then pass its port explicitly instead of using auto-detection. |
 
 === "macOS"
 
