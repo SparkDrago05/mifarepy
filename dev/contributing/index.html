@@ -794,6 +794,8 @@
       
         
       
+        
+      
     
     
     
@@ -910,6 +912,34 @@
     
   
     A card reader web service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/door-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Door access controller
   
 
     
@@ -1389,6 +1419,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ai-assisted-contributions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🤖 AI-assisted contributions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#after-merge" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1631,6 +1672,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ai-assisted-contributions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        🤖 AI-assisted contributions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#after-merge" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1720,14 +1772,20 @@ are especially welcome.</p>
 </span></code></pre></div>
 <h2 id="writing-code">🚧 Writing Code<a class="headerlink" href="#writing-code" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Follow <strong>PEP8</strong> style; project uses <strong>Pycharm</strong> (auto-format) and <strong>Flake8</strong> (linting).</li>
-<li>Write clear, modular code with meaningful names and docstrings.</li>
-<li>Add or update <strong>pytest</strong> tests under <code>tests/</code> to cover new behavior.</li>
-<li>Ensure all tests pass:</li>
+<li>Set up with <code>pip install -e ".[dev,docs]"</code>.</li>
+<li>Write clear code with meaningful names and Google-style docstrings.</li>
+<li>Add or update <strong>pytest</strong> tests under <code>tests/</code>. The built-in simulator lets
+  you test almost everything without a reader.</li>
+<li>Before opening a pull request, run all four checks:</li>
 </ul>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pytest<span class="w"> </span>--maxfail<span class="o">=</span><span class="m">1</span><span class="w"> </span>--disable-warnings<span class="w"> </span>-q
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pytest
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>ruff<span class="w"> </span>check<span class="w"> </span>.
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>mypy
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
 </span></code></pre></div>
 <ul>
+<li>Keep the README, the docs, both <code>llms.txt</code> files and the CHANGELOG in step
+  with the change.</li>
 <li>Maintain or improve code coverage, especially for critical paths.</li>
 </ul>
 <hr />
@@ -1748,6 +1806,28 @@ are especially welcome.</p>
 <li>List manual testing steps, if applicable.</li>
 <li>Respond to review feedback and update your PR until approved.</li>
 </ul>
+<hr />
+<h2 id="ai-assisted-contributions">🤖 AI-assisted contributions<a class="headerlink" href="#ai-assisted-contributions" title="Permanent link">&para;</a></h2>
+<p>AI tools (assistants, code completion, chat models) are welcome. What matters
+is the quality of what you submit, and that you stand behind it.</p>
+<ul>
+<li><strong>You are responsible for your contribution.</strong> Understand every line you
+  submit, run the checks above, and be ready to explain and change it in
+  review. "The AI wrote it" is not an answer to a review question.</li>
+<li><strong>Mentioning AI help is welcome but not required.</strong> A pull request is judged
+  on its quality, its tests and its results.</li>
+<li><strong>Hardware results must be real.</strong> <code>mifarepy selftest</code> output, NAK codes,
+  firmware versions and reader behaviour in issues, reports and pull requests
+  must come from your own run on a real reader, pasted unedited. Never
+  generate, guess or "tidy up" them: the docs and the simulator are built from
+  these reports, and an invented one misleads everyone who relies on them.</li>
+<li><strong>No unattended automation.</strong> Don't open pull requests, issues or comments
+  with an automated agent unless a person has read and checked them first.</li>
+<li><strong>Keep it focused.</strong> Small pull requests that solve one issue are easier to
+  review than large generated rewrites.</li>
+</ul>
+<p>Maintainers may close contributions that don't follow these points without a
+detailed review.</p>
 <hr />
 <h2 id="after-merge">✅ After Merge<a class="headerlink" href="#after-merge" title="Permanent link">&para;</a></h2>
 <ul>

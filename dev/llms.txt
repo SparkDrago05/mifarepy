@@ -32,11 +32,11 @@ Key facts for correct code:
 - [Command line](https://sparkdrago05.github.io/mifarepy/latest/cli/): the mifarepy command
 - [Keys and access bits](https://sparkdrago05.github.io/mifarepy/latest/keys-and-access/): trailers, presets, key files, diversification
 - [Building applications](https://sparkdrago05.github.io/mifarepy/latest/applications/): card events, reconnect, threads, card schemas, wallet
-- [Tutorial: RFID attendance](https://sparkdrago05.github.io/mifarepy/latest/tutorials/attendance/) [Tutorial: canteen wallet](https://sparkdrago05.github.io/mifarepy/latest/tutorials/canteen-wallet/) and [Tutorial: web service](https://sparkdrago05.github.io/mifarepy/latest/tutorials/web-service/)
+- [Tutorial: RFID attendance](https://sparkdrago05.github.io/mifarepy/latest/tutorials/attendance/) [Tutorial: canteen wallet](https://sparkdrago05.github.io/mifarepy/latest/tutorials/canteen-wallet/) , [Tutorial: web service](https://sparkdrago05.github.io/mifarepy/latest/tutorials/web-service/) and [Tutorial: door access](https://sparkdrago05.github.io/mifarepy/latest/tutorials/door-access/)
 - [Testing without hardware](https://sparkdrago05.github.io/mifarepy/latest/testing/): simulator and pytest fixtures
 - [Hardware & setup](https://sparkdrago05.github.io/mifarepy/latest/hardware/): ports, permissions, troubleshooting
 
 ## Optional
 
-- [Examples](https://github.com/SparkDrago05/mifarepy/tree/main/examples): twelve runnable scripts, including an attendance terminal, a canteen wallet and a FastAPI web service
+- [Examples](https://github.com/SparkDrago05/mifarepy/tree/main/examples): thirteen runnable scripts, including an attendance terminal, a canteen wallet, a FastAPI web service and a door access controller
 - [Changelog](https://github.com/SparkDrago05/mifarepy/blob/main/CHANGELOG.md)
