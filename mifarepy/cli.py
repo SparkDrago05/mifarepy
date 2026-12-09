@@ -335,6 +335,7 @@ def cmd_dump(reader: MifareReader, args: argparse.Namespace) -> int:
 
     return 0 if not unread else 3
 
+
 def cmd_restore(reader: MifareReader, args: argparse.Namespace) -> int:
     try:
         dump = CardDump.load(args.file)
