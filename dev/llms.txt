@@ -8,6 +8,7 @@ Key facts for correct code:
 
 - Use `with MifareReader.auto() as reader:` to find the reader, or `MifareReader('/dev/ttyUSB0')` (Windows: `'COM3'`). The context manager closes the port and turns auto mode off.
 - Tests without hardware: `MifareReader.simulated(SimulatedCard(...))` (`from mifarepy.simulator import SimulatedCard`), or the pytest fixtures `mifare_reader`, `mifare_card`, `mifare_simulator` that mifarepy registers automatically.
+- Partial card reads: `read_card(reader, sectors=[1, 3])` reads only the selected sectors; other blocks remain `None`. Save partial dumps as `.json` or `.mct`, not raw `.bin`/`.mfd`/`.dump` formats, which represent unread blocks as zeros.
 - Whole-card backup: `from mifarepy.dump import read_card, write_card, CardDump`; `read_card(reader, keys=[...]).save('card.json')` (.json, .bin/.mfd, .mct); `write_card()` never writes trailers or block 0.
 - Debugging: `mifarepy.enable_wire_trace()` logs every frame (keys hidden) on the `mifarepy.wire` logger.
 - Card detection: `get_uid()` returns `'0xAABBCCDD'`; `get_uid_int()`; `scan_tag()` returns `CardInfo`; `is_card_present()`; `wait_for_card(timeout)`; `await wait_for_card_async(timeout)`. `get_sn()` is deprecated.

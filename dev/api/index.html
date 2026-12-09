@@ -16753,7 +16753,7 @@ key may be None.</p>
 
 
 <a href="#mifarepy.dump.read_card" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">read_card</span><span class="p">(</span><span class="n">reader</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;MifareReader&lt;/span&gt; (&lt;code&gt;mifarepy.reader.MifareReader&lt;/code&gt;)" href="#mifarepy.reader.MifareReader">MifareReader</a></span><span class="p">,</span> <span class="n">keys</span><span class="p">:</span> <span class="n"><span title="mifarepy.dump.Keys">Keys</span></span> <span class="o">=</span> <span class="n"><span title="mifarepy.dump.DEFAULT_KEYS">DEFAULT_KEYS</span></span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="mifarepy.dump.ProgressCallback">ProgressCallback</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;CardDump&lt;/span&gt;
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">read_card</span><span class="p">(</span><span class="n">reader</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;MifareReader&lt;/span&gt; (&lt;code&gt;mifarepy.reader.MifareReader&lt;/code&gt;)" href="#mifarepy.reader.MifareReader">MifareReader</a></span><span class="p">,</span> <span class="n">keys</span><span class="p">:</span> <span class="n"><span title="mifarepy.dump.Keys">Keys</span></span> <span class="o">=</span> <span class="n"><span title="mifarepy.dump.DEFAULT_KEYS">DEFAULT_KEYS</span></span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">progress</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="mifarepy.dump.ProgressCallback">ProgressCallback</span></span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sectors</span><span class="p">:</span> <span class="n"><span title="typing.Optional">Optional</span></span><span class="p">[</span><span class="n"><span title="typing.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="int">int</span></span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;CardDump&lt;/span&gt;
 
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
@@ -16763,7 +16763,7 @@ key may be None.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Read every sector the given keys can open.</p>
+        <p>Read every sector the given keys can open, or only selected sectors.</p>
 <p>When the access bits stop the opening key from reading a block, the
 other keys are tried for that block.</p>
 
@@ -16844,6 +16844,22 @@ other keys are tried for that block.</p>
                   <code>None</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sectors</code>
+            </td>
+            <td>
+                  <code><span title="typing.Optional">Optional</span>[<span title="typing.Sequence">Sequence</span>[<span title="int">int</span>]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Only read these sectors (default: all).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -16868,7 +16884,7 @@ other keys are tried for that block.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>A <code>CardDump</code>. Sectors no key opened have None blocks; see</p>
+                <p>A <code>CardDump</code>. Unselected sectors and sectors no key opened have</p>
               </div>
             </td>
           </tr>
@@ -16883,7 +16899,30 @@ other keys are tried for that block.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p><code>CardDump.unread_sectors()</code>.</p>
+                <p>None blocks; see <code>CardDump.unread_sectors()</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A sector in <em>sectors</em> is not in the card.</p>
               </div>
             </td>
           </tr>

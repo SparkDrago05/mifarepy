@@ -1890,7 +1890,7 @@ question (needed in scripts).</p>
 lock a sector for good) and the read-only manufacturer block.</p>
 </div>
 <h2 id="dump">dump<a class="headerlink" href="#dump" title="Permanent link">&para;</a></h2>
-<p>Reads the whole card and saves it. The file type follows the extension:</p>
+<p>Reads the whole card, or only selected sectors, and saves the result. Use <code>--sector N</code> to select a sector; repeat the option to select multiple sectors. The file type follows the extension:</p>
 <table>
 <thead>
 <tr>
@@ -1914,16 +1914,27 @@ lock a sector for good) and the read-only manufacturer block.</p>
 </tbody>
 </table>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>$ mifarepy dump card.json
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  reading sector 1/16: Key A
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  reading sector 0 (1/16): Key A
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>  ...
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  reading sector 16/16: Key A
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  reading sector 15 (16/16): Key A
 </span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>Saved 1K card 0xD39BC634 to card.json
 </span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
 </span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>$ mifarepy dump card.mfd --key A0A1A2A3A4A5 --key FFFFFFFFFFFF
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>$ mifarepy dump selected.json --sector 1 --sector 2
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>  reading sector 1 (1/2): Key A
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>  reading sector 2 (2/2): Key A
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>Saved 1K card 0xD39BC634 to selected.json
 </span></code></pre></div>
-<p>Pass every key you use with <code>--key</code>. If no key opens a sector, the dump says
-so, leaves that sector empty and exits with code 3. Since Key A can't be read
-from a card, the dump stores the key that opened the sector in its trailer.</p>
+<p>A partial dump cannot be saved as <code>.bin</code>, <code>.mfd</code> or <code>.dump</code>: raw formats
+represent unread blocks as zeros, which could overwrite data during restore.
+Use <code>.json</code> or <code>.mct</code> to preserve unread blocks.</p>
+<p>Only the selected sectors are read when <code>--sector</code> is used. All other
+blocks remain empty (<code>None</code> in JSON dumps). If no key opens a selected sector,
+the dump says so and exits with code 3. Unselected sectors do not cause this
+warning.</p>
+<p>Pass every key you use with <code>--key</code>. Since Key A can't be read from a card,
+the dump stores the key that opened the sector in its trailer.</p>
 <h2 id="restore">restore<a class="headerlink" href="#restore" title="Permanent link">&para;</a></h2>
 <p>Writes the data blocks of a dump to the card on the reader, for example to
 copy one card's contents to another.</p>
@@ -2051,11 +2062,12 @@ Without <code>--write</code> it only reads.</p>
   <span class="md-source-file__fact">
     <span class="md-icon" title="Contributors">
       
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 5.5A3.5 3.5 0 0 1 15.5 9a3.5 3.5 0 0 1-3.5 3.5A3.5 3.5 0 0 1 8.5 9 3.5 3.5 0 0 1 12 5.5M5 8c.56 0 1.08.15 1.53.42-.15 1.43.27 2.85 1.13 3.96C7.16 13.34 6.16 14 5 14a3 3 0 0 1-3-3 3 3 0 0 1 3-3m14 0a3 3 0 0 1 3 3 3 3 0 0 1-3 3c-1.16 0-2.16-.66-2.66-1.62a5.54 5.54 0 0 0 1.13-3.96c.45-.27.97-.42 1.53-.42M5.5 18.25c0-2.07 2.91-3.75 6.5-3.75s6.5 1.68 6.5 3.75V20h-13zM0 20v-1.5c0-1.39 1.89-2.56 4.45-2.9-.59.68-.95 1.62-.95 2.65V20zm24 0h-3.5v-1.75c0-1.03-.36-1.97-.95-2.65 2.56.34 4.45 1.51 4.45 2.9z"/></svg>
       
     </span>
     <nav>
       
+        <a href="mailto:kalyanarava2929@gmail.com">ARAVA KALYAN</a>, 
         <a href="mailto:huzaifa.farooq05@gmail.com">Huzaifa Farooq</a>
     </nav>
   </span>
