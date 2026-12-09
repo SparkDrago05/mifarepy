@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import Any, Callable, Optional, Sequence
 
 from . import __version__, layout
@@ -279,23 +280,60 @@ def _progress(args: argparse.Namespace, verb: str) -> Optional[Callable[[int, in
 
     def report(i: int, total: int, key_type: Optional[str]) -> None:
         state = f'Key {key_type}' if key_type else 'no key worked'
-        print(f'  {verb} sector {i + 1}/{total}: {state}', file=sys.stderr, flush=True)
+        sector = args.sectors[i] if args.sectors is not None else i
+        print(
+            f'  {verb} sector {sector} ({i + 1}/{total}): {state}',
+            file=sys.stderr,
+            flush=True,
+        )
     return report
 
 
 def cmd_dump(reader: MifareReader, args: argparse.Namespace) -> int:
-    dump = read_card(reader, keys=_keys(args), size=args.size, progress=_progress(args, 'reading'))
+    suffix = Path(args.file).suffix.lower()
+    if args.sectors is not None and suffix in {'.bin', '.mfd', '.dump'}:
+        raise CliError(
+            'Partial dumps cannot be saved in raw formats because unread '
+            'blocks would become zeros; use .json or .mct instead.'
+        )
+
     try:
+        dump = read_card(
+            reader,
+            keys=_keys(args),
+            size=args.size,
+            progress=_progress(args, 'reading'),
+            sectors=args.sectors,
+        )
         dump.save(args.file)
     except ValueError as exc:
         raise CliError(str(exc)) from None
-    unread = dump.unread_sectors()
-    msg = f'Saved {dump.size} card {dump.uid} to {args.file}'
-    if unread:
-        msg += f'\nWarning: no key opened sector(s) {", ".join(map(str, unread))}; their blocks are empty in the file.'
-    _out(args, msg, {'uid': dump.uid, 'size': dump.size, 'file': args.file, 'unread_sectors': unread})
-    return 0 if not unread else 3
 
+    selected = (
+        args.sectors
+        if args.sectors is not None
+        else list(range(dump.sectors))
+    )
+    unread_all = set(dump.unread_sectors())
+    unread = [sector for sector in selected if sector in unread_all]
+
+    msg = f'Saved {dump.size} card {dump.uid} to {args.file}'
+
+    if unread:
+        msg += (
+            f'\nWarning: no key opened sector(s) '
+            f'{", ".join(map(str, unread))}; '
+            'their blocks are empty in the file.'
+        )
+
+    _out(args, msg, {
+        'uid': dump.uid,
+        'size': dump.size,
+        'file': args.file,
+        'unread_sectors': unread,
+    })
+
+    return 0 if not unread else 3
 
 def cmd_restore(reader: MifareReader, args: argparse.Namespace) -> int:
     try:
@@ -450,6 +488,14 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser('dump', parents=[common, keyed], help='save the whole card to a file')
     p.add_argument('file', help='output file: .json, .bin, .mfd or .mct')
     p.add_argument('--size', choices=['1K', '4K'], help='card size (default: detect)')
+    p.add_argument(
+        '--sector',
+        dest='sectors',
+        type=int,
+        action='append',
+        metavar='N',
+        help='only dump this sector; repeat for several',
+    )
 
     p = sub.add_parser('restore', parents=[common, keyed, confirm], help="write a dump's data blocks to the card")
     p.add_argument('file', help='dump file: .json, .bin, .mfd or .mct')

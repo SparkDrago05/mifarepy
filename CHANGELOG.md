@@ -9,6 +9,8 @@ All notable changes to mifarepy are documented here. The format follows
 ### Added
 - Expanded the Windows hardware guide with PL2303 driver installation, COM port
   checks and fixes for missing, busy and incorrectly identified ports.
+- Repeatable `mifarepy dump --sector N` option to read selected sectors only;
+  unselected blocks remain empty in the saved dump.
 
 ## [3.7.0] - 2026-12-08
 

@@ -63,7 +63,28 @@ def test_read_card_rejects_bad_key():
 def test_progress_callback():
     calls = []
     read_card(MifareReader.simulated(), progress=lambda i, n, kt: calls.append((i, n, kt)))
-    assert calls[0] == (0, 16, 'A') and len(calls) == 16
+    assert calls == [(i, 16, 'A') for i in range(16)]
+
+
+def test_read_card_reads_selected_sectors():
+    calls = []
+    dump = read_card(
+        MifareReader.simulated(filled_card()),
+        sectors=[1, 3],
+        progress=lambda i, n, kt: calls.append((i, n, kt)),
+    )
+
+    assert dump.block(1, 0) == bytes([1, 0]) * 8
+    assert dump.block(3, 0) == bytes([3, 0]) * 8
+    assert dump.block(0, 1) is None
+    assert dump.block(2, 0) is None
+    assert calls == [(0, 2, 'A'), (1, 2, 'A')]
+
+
+@pytest.mark.parametrize('sector', [-1, 16])
+def test_read_card_rejects_invalid_selected_sector(sector):
+    with pytest.raises(ValueError, match='not in the 1K card'):
+        read_card(MifareReader.simulated(filled_card()), sectors=[sector])
 
 
 @pytest.mark.parametrize('ext', ['json', 'bin', 'mfd', 'mct'])
@@ -227,13 +248,56 @@ def test_cli_write_interactive_confirmation(run, monkeypatch):
 def test_cli_dump_and_restore(run, tmp_path):
     path = tmp_path / 'card.json'
     code, out, err = run('dump', str(path))
-    assert code == 0 and 'Saved 1K card 0xD39BC634' in out and 'reading sector 16/16' in err
+    assert code == 0 and 'Saved 1K card 0xD39BC634' in out and 'reading sector 15 (16/16)' in err
     assert CardDump.load(path).block(7, 2) == bytes([7, 2]) * 8
 
     run.state['card'] = SimulatedCard(uid='0x0BADCAFE')
     code, out, _ = run('restore', str(path), '--yes')
     assert code == 0 and 'Restored' in out
     assert run.state['card'].read(7, 2) == bytes([7, 2]) * 8
+
+
+def test_cli_dump_selected_sectors(run, tmp_path):
+    path = tmp_path / 'selected.json'
+    code, out, _ = run(
+        'dump', str(path), '--sector', '1', '--sector', '2'
+    )
+
+    assert code == 0
+    assert 'Saved 1K card' in out
+    assert 'Warning:' not in out
+
+    dump = CardDump.load(path)
+    assert dump.block(1, 0) == bytes([1, 0]) * 8
+    assert dump.block(2, 0) == bytes([2, 0]) * 8
+    assert dump.block(0, 1) is None
+    assert dump.block(3, 0) is None
+
+
+def test_cli_dump_ignores_unselected_unreadable_sector(run, tmp_path):
+    run.state['card'].set_trailer(5, key_a=SECRET, key_b=SECRET)
+
+    path = tmp_path / 'selected.json'
+    code, out, err = run(
+        'dump', str(path), '--sector', '1', '--sector', '2'
+    )
+
+    assert code == 0
+    assert 'Warning:' not in out
+    assert 'Warning:' not in err
+
+    dump = CardDump.load(path)
+    assert dump.block(1, 0) is not None
+    assert dump.block(2, 0) is not None
+    assert dump.block(5, 0) is None
+
+def test_cli_dump_rejects_invalid_sector(run, tmp_path):
+    code, _, err = run(
+        'dump', str(tmp_path / 'invalid.json'), '--sector', '16'
+    )
+
+    assert code == 1
+    assert 'not in the 1K card (0-15)' in err
 
 
 def test_cli_dump_partial_and_bad_files(run, tmp_path):
@@ -304,3 +368,14 @@ def test_cli_version_and_module_entry_point():
     assert out.returncode == 0 and out.stdout.startswith('mifarepy ')
     out = subprocess.run([sys.executable, '-m', 'mifarepy', 'scan', '--simulate'], capture_output=True, text=True)
     assert out.returncode == 0 and out.stdout.strip() == '0xD39BC634'
+
+@pytest.mark.parametrize('ext', ['bin', 'mfd', 'dump'])
+def test_cli_dump_rejects_partial_raw_formats(run, tmp_path, ext):
+    path = tmp_path / f'partial.{ext}'
+    code, out, err = run(
+        'dump', str(path), '--sector', '1', '--sector', '2'
+    )
+    assert code == 1
+    assert 'Partial dumps cannot be saved in raw formats' in (out + err)
+    assert 'use .json or .mct instead' in (out + err)
+    assert not path.exists()
