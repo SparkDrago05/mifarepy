@@ -14,4 +14,7 @@ Copyright (C) 2013 Red Hat Inc., released under LGPL-2.1-or-later:
 
 ## Contributors
 
-See <https://github.com/SparkDrago05/mifarepy/graphs/contributors>.
+- KalyanArava — <https://github.com/KalyanArava> (`dump --sector`)
+- qorud02 — <https://github.com/qorud02> (Windows setup guide)
+
+Full list: <https://github.com/SparkDrago05/mifarepy/graphs/contributors>.

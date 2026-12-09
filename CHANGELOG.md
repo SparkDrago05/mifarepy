@@ -4,13 +4,24 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.8.0] - 2026-12-09
+
+The first community contributions. `dump --sector` was checked on a PROMAG
+PCR310U (firmware `PGM0487 V1.4R0`), including restoring a partial dump.
 
 ### Added
+- Repeatable `mifarepy dump --sector N` option and `read_card(sectors=...)` to
+  read selected sectors only; unselected blocks stay empty in the dump, and
+  partial dumps refuse raw formats (`.bin`, `.mfd`, `.dump`) whose zeros would
+  overwrite data on restore. Progress lines show the sector number, e.g.
+  `reading sector 5 (2/2)` (#12, thanks @KalyanArava).
 - Expanded the Windows hardware guide with PL2303 driver installation, COM port
-  checks and fixes for missing, busy and incorrectly identified ports.
-- Repeatable `mifarepy dump --sector N` option to read selected sectors only;
-  unselected blocks remain empty in the saved dump.
+  checks and fixes for missing, busy and incorrectly identified ports
+  (#13, thanks @qorud02).
+
+### Changed
+- `mifarepy dump` and `restore` progress lines now include the sector number
+  (`reading sector 0 (1/16)`).
 
 ## [3.7.0] - 2026-12-08
 
@@ -368,7 +379,7 @@ First stable release on PyPI, renamed from `pymifare` to `mifarepy`.
 - Python 3 port of gnetplus: GNetPlus protocol framing and CRC, reading card
   serial numbers over USB or RS-232 serial.
 
-[Unreleased]: https://github.com/SparkDrago05/mifarepy/compare/v3.7.0...HEAD
+[3.8.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.1...v3.6.0
 [3.5.1]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.0...v3.5.1
