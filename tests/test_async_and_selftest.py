@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from mifarepy import AccessBits, MifareReader, cli
+from mifarepy import AccessBits, GNetPlusError, MifareReader, cli
 from mifarepy.aio import AsyncMifareReader
 from mifarepy.keys import KeyRing
 from mifarepy.selftest import _ranges, run_selftest
@@ -265,3 +265,17 @@ def test_fastapi_example_event_hub():
         return replay
 
     assert run(late_subscriber()) is event
+
+
+def test_selftest_interrupt_is_not_swallowed_when_restore_fails(monkeypatch):
+    reader = MifareReader.simulated()
+
+    def interrupted(block, value):
+        def card_gone(*args):                         # the restore fails too
+            raise GNetPlusError('no card')
+        monkeypatch.setattr(reader, 'open_sector', card_gone)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(reader, 'create_value_block', interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        run_selftest(reader, write=True)

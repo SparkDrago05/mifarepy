@@ -254,10 +254,10 @@ def _write_test(reader: Any, report: SelftestReport, sector: int, keys: KeyRing,
             same = all(reader.read_block(b, raw=True) == data for b, data in backup.items())
         except (GNetPlusError, InvalidMessage) as exc:
             report.add('restore sector', FAIL, f'{type(exc).__name__}: {str(exc).splitlines()[0]}')
-            return
-        report.restored = same
-        report.add('restore sector', PASS if same else FAIL,
-                   'original data written back and checked' if same else 'data differs after restore')
+        else:
+            report.restored = same
+            report.add('restore sector', PASS if same else FAIL,
+                       'original data written back and checked' if same else 'data differs after restore')
 
 
 def _ranges(numbers: list[int]) -> str:
