@@ -4,6 +4,13 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- `mifarepy selftest --write` no longer swallows an error or Ctrl+C from the
+  write test when restoring the test sector also fails. This also removes the
+  `'return' in a 'finally' block` warning on Python 3.14.
+
 ## [3.8.0] - 2026-12-09
 
 The first community contributions. `dump --sector` was checked on a PROMAG
