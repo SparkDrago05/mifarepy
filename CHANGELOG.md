@@ -4,7 +4,10 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.8.1] - 2026-12-23
+
+A fix for `mifarepy selftest --write`, checked on a PROMAG PCR310U (firmware
+`PGM0487 V1.4R0`).
 
 ### Fixed
 - `mifarepy selftest --write` no longer swallows an error or Ctrl+C from the
@@ -386,6 +389,7 @@ First stable release on PyPI, renamed from `pymifare` to `mifarepy`.
 - Python 3 port of gnetplus: GNetPlus protocol framing and CRC, reading card
   serial numbers over USB or RS-232 serial.
 
+[3.8.1]: https://github.com/SparkDrago05/mifarepy/compare/v3.8.0...v3.8.1
 [3.8.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/SparkDrago05/mifarepy/compare/v3.5.1...v3.6.0
