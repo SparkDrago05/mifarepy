@@ -27,6 +27,7 @@ import datetime as dt
 import os
 import sqlite3
 import sys
+from contextlib import closing
 
 from mifarepy import AccessBits, KeyRing, MifareReader
 from mifarepy.keys import diversify_key
@@ -145,28 +146,27 @@ def demo():
     master = bytes(range(16))                         # demo only: use os.urandom(16)
     card = SimulatedCard(uid='0x5A5A0001')
     reader = MifareReader.simulated(card)
-    db = open_ledger(':memory:')
+    with closing(open_ledger(':memory:')) as db:
+        issue(reader, master, db)
+        topup(reader, master, db, 500)
+        pay(reader, master, db, 120)
+        pay(reader, master, db, 1000)                     # declined
 
-    issue(reader, master, db)
-    topup(reader, master, db, 500)
-    pay(reader, master, db, 120)
-    pay(reader, master, db, 1000)                     # declined
+        print('\nPulling the card away in the middle of a payment...')
+        reader.serial.tear_next_write(keep=5)
+        try:
+            pay(reader, master, db, 80)
+        except NoCardError:
+            print('  card left mid-write')
+        reader.serial.place_card(card)
+        show_balance(reader, master, db)                  # repaired; still 3.80, the payment didn't happen
 
-    print('\nPulling the card away in the middle of a payment...')
-    reader.serial.tear_next_write(keep=5)
-    try:
-        pay(reader, master, db, 80)
-    except NoCardError:
-        print('  card left mid-write')
-    reader.serial.place_card(card)
-    show_balance(reader, master, db)                  # repaired; still 3.80, the payment didn't happen
-
-    print('\nWithout the right keys the wallet cannot be read or charged:')
-    try:
-        Wallet(reader, SECTOR).balance()             # factory key only
-    except AuthenticationError as exc:
-        print(f'  {exc.__class__.__name__}: {exc.code_description}')
-    reset(reader, master)
+        print('\nWithout the right keys the wallet cannot be read or charged:')
+        try:
+            Wallet(reader, SECTOR).balance()             # factory key only
+        except AuthenticationError as exc:
+            print(f'  {exc.__class__.__name__}: {exc.code_description}')
+        reset(reader, master)
 
 
 def main(argv=None):
@@ -186,19 +186,19 @@ def main(argv=None):
         demo()
         return
     master = master_key()
-    db = open_ledger(args.ledger)
-    with (MifareReader(args.port) if args.port else MifareReader.auto()) as reader:
-        reader.wait_for_card(timeout=30)
-        if args.command == 'issue':
-            issue(reader, master, db)
-        elif args.command == 'topup':
-            topup(reader, master, db, args.cents)
-        elif args.command == 'pay':
-            pay(reader, master, db, args.cents)
-        elif args.command == 'balance':
-            show_balance(reader, master, db)
-        else:
-            reset(reader, master)
+    with closing(open_ledger(args.ledger)) as db:
+        with (MifareReader(args.port) if args.port else MifareReader.auto()) as reader:
+            reader.wait_for_card(timeout=30)
+            if args.command == 'issue':
+                issue(reader, master, db)
+            elif args.command == 'topup':
+                topup(reader, master, db, args.cents)
+            elif args.command == 'pay':
+                pay(reader, master, db, args.cents)
+            elif args.command == 'balance':
+                show_balance(reader, master, db)
+            else:
+                reset(reader, master)
 
 
 if __name__ == '__main__':
