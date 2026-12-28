@@ -24,6 +24,7 @@ the cards with your own keys.
 import argparse
 import datetime as dt
 import sqlite3
+from contextlib import closing
 
 from mifarepy import MifareReader
 from mifarepy.schema import CardSchema, Field
@@ -102,22 +103,22 @@ def demo():
     enrol(reader, 1077, 'Bilal Ahmed')
     reader.serial.remove_card()
 
-    db = open_db(':memory:')
-    clock = dt.datetime(2026, 12, 2, 8, 55)
-    print('Tap a card (Ctrl+C to stop)...')
-    events = reader.card_events(interval=0.01)
-    # Ayesha in, Bilal in, Ayesha out (each tap two hours apart; None = card taken away)
-    for card in (ayesha, None, bilal, None, ayesha):
-        clock += dt.timedelta(hours=2)
-        if card is None:
-            reader.serial.remove_card()
-        else:
-            reader.serial.place_card(card)
-        event = next(events)                 # the 'arrived' or 'removed' this caused
-        if event.kind == 'arrived':
-            record_tap(db, reader, event.uid, clock)
-    print('\nReport for 2026-12-02:')
-    return report(db, '2026-12-02')
+    with closing(open_db(':memory:')) as db:
+        clock = dt.datetime(2026, 12, 2, 8, 55)
+        print('Tap a card (Ctrl+C to stop)...')
+        events = reader.card_events(interval=0.01)
+        # Ayesha in, Bilal in, Ayesha out (each tap two hours apart; None = card taken away)
+        for card in (ayesha, None, bilal, None, ayesha):
+            clock += dt.timedelta(hours=2)
+            if card is None:
+                reader.serial.remove_card()
+            else:
+                reader.serial.place_card(card)
+            event = next(events)                 # the 'arrived' or 'removed' this caused
+            if event.kind == 'arrived':
+                record_tap(db, reader, event.uid, clock)
+        print('\nReport for 2026-12-02:')
+        return report(db, '2026-12-02')
 
 
 def main(argv=None):
@@ -137,17 +138,19 @@ def main(argv=None):
         demo()
         return
     if args.command == 'report':
-        report(open_db(args.db))
+        with closing(open_db(args.db)) as db:
+            report(db)
         return
     with (MifareReader(args.port) if args.port else MifareReader.auto()) as reader:
         if args.command == 'enrol':
             print('Place the card on the reader...')
             enrol(reader, args.employee_id, args.name)
         else:
-            try:
-                run(reader, open_db(args.db))
-            except KeyboardInterrupt:
-                print()
+            with closing(open_db(args.db)) as db:
+                try:
+                    run(reader, db)
+                except KeyboardInterrupt:
+                    print()
 
 
 if __name__ == '__main__':

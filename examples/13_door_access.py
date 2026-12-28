@@ -29,6 +29,7 @@ import os
 import sqlite3
 import sys
 import time
+from contextlib import closing
 
 from mifarepy import AccessBits, AuthenticationError, KeyRing, MifareReader
 from mifarepy.keys import diversify_key
@@ -193,28 +194,28 @@ def demo():
     master = bytes(range(16))                       # demo only: use os.urandom(16)
     ayesha, bilal, stranger = (SimulatedCard(uid=u) for u in ('0x0D000001', '0x0D000002', '0x0D000003'))
     reader = MifareReader.simulated(ayesha)
-    db, door = open_db(':memory:'), Door()
+    door = Door()
+    with closing(open_db(':memory:')) as db:
+        enrol(reader, master, db, 1042, 'Ayesha Khan', 'mon-fri', '8-18', '2027-06-30')
+        reader.serial.place_card(bilal)
+        enrol(reader, master, db, 1077, 'Bilal Ahmed', 'sat-sun', '10-14')
+        print()
 
-    enrol(reader, master, db, 1042, 'Ayesha Khan', 'mon-fri', '8-18', '2027-06-30')
-    reader.serial.place_card(bilal)
-    enrol(reader, master, db, 1077, 'Bilal Ahmed', 'sat-sun', '10-14')
-    print()
-
-    taps = [
-        (ayesha, dt.datetime(2026, 12, 7, 9, 0)),      # Monday 09:00: open
-        (bilal, dt.datetime(2026, 12, 7, 9, 5)),       # Monday: not his day
-        (ayesha, dt.datetime(2026, 12, 7, 19, 30)),    # after hours
-        (stranger, dt.datetime(2026, 12, 7, 9, 10)),   # factory-key card
-        (bilal, dt.datetime(2026, 12, 12, 11, 0)),     # Saturday 11:00: open
-    ]
-    for card, when in taps:
-        reader.serial.place_card(card)
-        check_card(reader, master, db, door, card.uid_str, when)
-    revoke(db, 1042)
-    reader.serial.place_card(ayesha)
-    check_card(reader, master, db, door, ayesha.uid_str, dt.datetime(2026, 12, 8, 9, 0))
-    print(f'\nDoor opened {door.opened} times.')
-    return door
+        taps = [
+            (ayesha, dt.datetime(2026, 12, 7, 9, 0)),      # Monday 09:00: open
+            (bilal, dt.datetime(2026, 12, 7, 9, 5)),       # Monday: not his day
+            (ayesha, dt.datetime(2026, 12, 7, 19, 30)),    # after hours
+            (stranger, dt.datetime(2026, 12, 7, 9, 10)),   # factory-key card
+            (bilal, dt.datetime(2026, 12, 12, 11, 0)),     # Saturday 11:00: open
+        ]
+        for card, when in taps:
+            reader.serial.place_card(card)
+            check_card(reader, master, db, door, card.uid_str, when)
+        revoke(db, 1042)
+        reader.serial.place_card(ayesha)
+        check_card(reader, master, db, door, ayesha.uid_str, dt.datetime(2026, 12, 8, 9, 0))
+        print(f'\nDoor opened {door.opened} times.')
+        return door
 
 
 def main(argv=None):
@@ -238,31 +239,31 @@ def main(argv=None):
     if args.command == 'demo':
         demo()
         return
-    db = open_db(args.db)
-    if args.command == 'revoke':
-        revoke(db, args.person_id)
-        return
-    if args.command == 'log':
-        show_log(db)
-        return
-    text = os.environ.get('DOOR_MASTER_KEY')
-    if not text:
-        sys.exit('Set DOOR_MASTER_KEY to 32 hex digits (16 random bytes) first.')
-    master = bytes.fromhex(text)
-    with (MifareReader(args.port) if args.port else MifareReader.auto()) as reader:
-        if args.command == 'run':
-            try:
-                run(reader, master, db, Door())
-            except KeyboardInterrupt:
-                print()
+    with closing(open_db(args.db)) as db:
+        if args.command == 'revoke':
+            revoke(db, args.person_id)
             return
-        print('Place the card on the reader...')
-        reader.wait_for_card(timeout=30)
-        time.sleep(0.2)
-        if args.command == 'enrol':
-            enrol(reader, master, db, args.person_id, args.name, args.days, args.hours, args.until)
-        else:
-            reset(reader, master)
+        if args.command == 'log':
+            show_log(db)
+            return
+        text = os.environ.get('DOOR_MASTER_KEY')
+        if not text:
+            sys.exit('Set DOOR_MASTER_KEY to 32 hex digits (16 random bytes) first.')
+        master = bytes.fromhex(text)
+        with (MifareReader(args.port) if args.port else MifareReader.auto()) as reader:
+            if args.command == 'run':
+                try:
+                    run(reader, master, db, Door())
+                except KeyboardInterrupt:
+                    print()
+                return
+            print('Place the card on the reader...')
+            reader.wait_for_card(timeout=30)
+            time.sleep(0.2)
+            if args.command == 'enrol':
+                enrol(reader, master, db, args.person_id, args.name, args.days, args.hours, args.until)
+            else:
+                reset(reader, master)
 
 
 if __name__ == '__main__':

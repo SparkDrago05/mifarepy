@@ -592,3 +592,4 @@ def test_door_access_rules():
     assert 'allow-list' in door.decide(db, '0x01', 2, monday)[1]
     door.revoke(db, 9)
     assert door.show_log(db) == []
+    db.close()

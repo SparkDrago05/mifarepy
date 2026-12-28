@@ -4,6 +4,12 @@ All notable changes to mifarepy are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- The attendance, canteen wallet and door access examples now close their
+  SQLite connections, so copies of them no longer leak a connection per run.
+
 ## [3.8.1] - 2026-12-23
 
 A fix for `mifarepy selftest --write`, checked on a PROMAG PCR310U (firmware
